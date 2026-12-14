@@ -1,0 +1,22 @@
+# IDE and local operating system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+# Java / JVM build outputs
+**/target/
+**/build/
+**/out/
+.gradle/
+*.class
+# Other common local build outputs (project-specific rules may extend this)
+node_modules/
+__pycache__/
+.venv/
+*.pyc
+# Secrets and runtime logs
+.env
+.env.*
+!.env.example
+*.log

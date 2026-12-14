@@ -1,0 +1,4 @@
+.root-panel { -fx-background-color: #0f172a; -fx-padding: 20; }
+.label { -fx-text-fill: #e2e8f0; -fx-font-size: 13px; }
+.heading { -fx-font-size: 30px; -fx-font-weight: bold; }
+.button { -fx-background-color: #2563eb; -fx-text-fill: white; -fx-padding: 8 18; }

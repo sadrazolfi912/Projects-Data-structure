@@ -1,0 +1,3 @@
+# Extend for the selected language.
+.env
+*.log
