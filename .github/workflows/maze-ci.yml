@@ -1,25 +1,38 @@
+
 name: Maze CI
+
+# Run CI when Maze files change.
 on:
   push:
-    branches: [main]
+    branches: [main, feature/sadra-tasks]
     paths: ['Maze/**', '.github/workflows/maze-ci.yml']
+
   pull_request:
     paths: ['Maze/**', '.github/workflows/maze-ci.yml']
+
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+
     defaults:
       run:
         working-directory: Maze
+
     steps:
       - uses: actions/checkout@v4
+
+      # Set up Java 21 and Maven cache.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
           cache-dependency-path: Maze/pom.xml
+
+      # Build the project and run tests.
       - run: mvn --batch-mode verify
