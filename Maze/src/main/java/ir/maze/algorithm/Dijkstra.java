@@ -5,14 +5,14 @@ import ir.maze.model.*;
 import java.util.*;
 import java.util.function.ToIntFunction;
 
-public record Dijkstra(ToIntFunction<Position> cost) implements MazeSolver {
+public record Dijkstra(ToIntFunction<Position> cost) implements TracedSolver {
   private record Entry(long distance, Position p) implements Comparable<Entry> {
     public int compareTo(Entry b) {
       return Long.compare(distance, b.distance);
     }
   }
 
-  public SolverResult solve(Maze m) {
+  public SolverResult solve(Maze m, java.util.function.Consumer<Step> record) {
     var weights = new int[m.rows()][m.cols()];
     for (int y = 0; y < m.rows(); y++)
       for (int x = 0; x < m.cols(); x++) {
@@ -31,6 +31,7 @@ public record Dijkstra(ToIntFunction<Position> cost) implements MazeSolver {
       var p = e.p();
       if (e.distance() != dist.get(p)) continue;
       visited.add(p);
+      record.accept(new Step(Step.Kind.VISIT, p));
       if (p.equals(m.goal())) {
         var path = new ArrayList<Position>();
         for (var v = p; v != null; v = parent.get(v)) path.add(v);
@@ -41,6 +42,7 @@ public record Dijkstra(ToIntFunction<Position> cost) implements MazeSolver {
         if (d < dist.getOrDefault(n, Long.MAX_VALUE)) {
           dist.put(n, d);
           parent.put(n, p);
+          record.accept(new Step(Step.Kind.FRONTIER, n));
           heap.add(new Entry(d, n));
         }
       }

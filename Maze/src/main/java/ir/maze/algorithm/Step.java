@@ -6,9 +6,14 @@ import java.util.*;
 public record Step(Kind kind, Position cell) {
   public enum Kind {
     VISIT,
+    FRONTIER,
+    BACKTRACK,
+    TRANSIT,
+    RETURN,
     PATH
   }
 
+  /** Compact summary for callers without a trace. Not a walk through the grid. */
   public static List<Step> sequence(SolverResult result) {
     var steps = new ArrayList<Step>();
     result.visitOrder().forEach(p -> steps.add(new Step(Kind.VISIT, p)));
