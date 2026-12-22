@@ -7,3 +7,8 @@
 - Weighted algorithms require explicit nonnegative costs and a suitable heuristic; do not pretend the unweighted model already supports weights.
 
 Implementation and evidence: TODO (M02–M07).
+
+## M11 — ارائه
+DFS در ترتیب بالا، راست، پایین و چپ پیش می‌رود. رأس در اولین بازدید علامت می‌خورد. با بن‌بست، پشته یک عضو از دست می‌دهد و در مقصد، معکوس ترتیب خروج از پشته مسیر است. مسیر الزاماً کوتاه‌ترین نیست. برای شبکه R×C با درجه حداکثر چهار، زمان و حافظه بدترین حالت O(RC) است.
+Backtracker از خانه صفر با جهش دو خانه‌ای و حذف دیوار بین آن‌ها درخت می‌سازد. در ابعاد زوج از آخرین خانه زوج به راست و سپس پایین تا مقصد می‌رسد. ابعاد مثبت، حتی ۱×۱، مجازند. زمان و حافظه O(RC) است.
+Step ابتدا بازدیدها و سپس مسیر را می‌دهد. هر تیک O(1) است. Comparison.run(maze,bfs) فقط solve را زمان‌گیری می‌کند. طول مسیر تعداد یال است و در نبود مسیر مقدار داخلی منفی یک است. برای M10 نتیجه را به show(maze, comparison.dfs(), comparison) یا معادل BFS بدهید. برای ورودی بزرگ محاسبه را در Task پس‌زمینه و show را در نخ JavaFX اجرا کنید.
