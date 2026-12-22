@@ -1,4 +1,43 @@
-.root-panel { -fx-background-color: #0f172a; -fx-padding: 20; }
-.label { -fx-text-fill: #e2e8f0; -fx-font-size: 13px; }
-.heading { -fx-font-size: 30px; -fx-font-weight: bold; }
-.button { -fx-background-color: #2563eb; -fx-text-fill: white; -fx-padding: 8 18; }
+.root-panel {
+  -fx-background-color: #0c1220;
+  -fx-font-family: "Segoe UI";
+  -fx-font-size: 13px;
+  -fx-padding: 18 22 22 22;
+  -fx-accent: #50dacf;
+  -fx-focus-color: #50dacf;
+}
+.label { -fx-text-fill: #e6edf9; }
+.heading { -fx-padding: 0 0 16 0; }
+.title { -fx-font-size: 27px; -fx-font-weight: bold; }
+.section { -fx-font-size: 17px; -fx-font-weight: bold; }
+.muted { -fx-text-fill: #afbdd3; }
+.rail { -fx-padding: 0 0 0 14; }
+.panel { -fx-background-radius: 14; -fx-background-color: #172235; -fx-padding: 16; }
+.badge { -fx-padding: 7 14; -fx-background-radius: 16; -fx-background-color: #173a42; -fx-text-fill: #74f1df; }
+.button, .combo-box, .text-field {
+  -fx-background-color: #2a3952;
+  -fx-background-radius: 7;
+  -fx-text-fill: #f0f5ff;
+  -fx-padding: 8 10;
+  -fx-cursor: hand;
+}
+.text-field { -fx-background-color: #0e1828; -fx-cursor: text; }
+.button:focused, .text-field:focused, .combo-box:focused {
+  -fx-effect: dropshadow(gaussian, #4ccabf, 4, .45, 0, 0);
+}
+.button:hover, .combo-box:hover { -fx-background-color: #384d6e; }
+.button:disabled { -fx-opacity: .56; }
+.primary { -fx-background-color: #4adccb; -fx-text-fill: #092634; -fx-font-weight: bold; }
+.primary:hover { -fx-background-color: #83f0df; }
+.combo-box { -fx-padding: 2 4; }
+.combo-box .list-cell, .combo-box-popup .list-view { -fx-background-color: #2a3952; -fx-text-fill: white; }
+.combo-box-popup .list-cell:hover { -fx-background-color: #45618a; }
+.combo-box .arrow { -fx-background-color: #eff5ff; }
+.slider .track { -fx-background-color: #415573; }
+.slider .thumb { -fx-background-color: #50dacf; -fx-cursor: hand; }
+.agent { -fx-text-fill: #ff7998; }
+.start { -fx-text-fill: #52dd86; }
+.goal, .notice { -fx-text-fill: #ffbc52; }
+.seen { -fx-text-fill: #79b4ed; }
+.frontier { -fx-text-fill: #c099ff; }
+.solution { -fx-text-fill: #3ce1d2; }

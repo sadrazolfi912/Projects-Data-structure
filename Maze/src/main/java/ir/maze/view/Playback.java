@@ -1,34 +1,43 @@
 package ir.maze.view;
 
-import ir.maze.algorithm.*;
-import java.util.function.Consumer;
 import javafx.animation.*;
 import javafx.util.Duration;
 
+/** JavaFX clock adapter. The cursor owns all progress, including pause and single steps. */
 public final class Playback {
-  private final Timeline timer = new Timeline();
-  private final Runnable clear;
-  private int index;
+  private final Timeline timer;
+  private final Replay replay;
+  private final Runnable render;
 
-  public Playback(SolverResult result, Consumer<Step> paint, Runnable clear) {
-    this.clear = clear;
-    var steps = Step.sequence(result);
-    if (!steps.isEmpty()) {
-      timer
-          .getKeyFrames()
-          .add(new KeyFrame(Duration.millis(80), e -> paint.accept(steps.get(index++))));
-      timer.setCycleCount(steps.size());
-      timer.setOnFinished(e -> index = 0);
-    }
+  public Playback(Replay replay, Runnable render) {
+    this.replay = replay;
+    this.render = render;
+    timer = new Timeline(new KeyFrame(Duration.millis(100), e -> tick()));
+    timer.setCycleCount(Animation.INDEFINITE);
+  }
+
+  private void tick() {
+    replay.tick();
+    if (replay.finished()) timer.stop();
+    render.run();
   }
 
   public void play() {
-    if (index == 0 && timer.getStatus() == Animation.Status.STOPPED) clear.run();
+    if (replay.finished()) return;
+    replay.play();
     timer.play();
+    render.run();
   }
 
   public void pause() {
     timer.pause();
+    replay.pause();
+    render.run();
+  }
+
+  public void step() {
+    replay.step();
+    render.run();
   }
 
   public void speed(double rate) {
@@ -38,7 +47,7 @@ public final class Playback {
 
   public void reset() {
     timer.stop();
-    index = 0;
-    clear.run();
+    replay.reset();
+    render.run();
   }
 }
