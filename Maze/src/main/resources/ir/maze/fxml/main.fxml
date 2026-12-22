@@ -1,14 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.canvas.Canvas?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="ir.maze.controller.MainController" alignment="CENTER" spacing="16" styleClass="root-panel">
-    <Label text="MAZE" styleClass="heading"/>
-    <Label text="Data Structures • JavaFX Starter"/>
-    <Canvas fx:id="mazeCanvas" width="560" height="320"/>
-    <Label text="Green: Start     Amber: Goal"/>
-    <Button text="Reset preview" onAction="#showPreview"/>
-    <Label fx:id="statusLabel" wrapText="true"/>
-</VBox>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="ir.maze.controller.MainController" styleClass="root-panel">
+  <top>
+    <HBox alignment="CENTER_LEFT" spacing="14" styleClass="heading">
+      <Label text="Maze Lab" styleClass="title"/>
+      <Label fx:id="details" styleClass="muted"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="statusLabel" styleClass="badge"/>
+    </HBox>
+  </top>
+  <center>
+    <VBox spacing="14" styleClass="panel">
+      <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Recording" styleClass="muted"/>
+        <ComboBox fx:id="recordings" onAction="#select" prefWidth="132"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="visited"/>
+        <Label fx:id="length"/>
+      </HBox>
+      <Pane fx:id="board" minWidth="0" minHeight="0" VBox.vgrow="ALWAYS">
+        <Canvas managed="false" fx:id="mazeCanvas"/>
+        <Canvas managed="false" fx:id="overlay" mouseTransparent="true"/>
+      </Pane>
+      <FlowPane alignment="CENTER" hgap="15" vgap="4">
+        <Label text="●  Agent" styleClass="agent"/><Label text="■  Start" styleClass="start"/>
+        <Label text="■  Goal" styleClass="goal"/><Label text="■  Visited" styleClass="seen"/>
+        <Label text="■  Frontier" styleClass="frontier"/><Label text="■  Path" styleClass="solution"/>
+      </FlowPane>
+      <HBox fx:id="controls" alignment="CENTER_LEFT" spacing="8">
+        <Button fx:id="playButton" onAction="#play" text="Play" prefWidth="84" styleClass="primary"/>
+        <Button fx:id="pauseButton" onAction="#pause" text="Pause"/>
+        <Button fx:id="stepButton" onAction="#step" text="Step Forward"/>
+        <Button fx:id="resetButton" onAction="#reset" text="Reset"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Slider fx:id="speed" min="0.25" max="8" value="1" minWidth="65" prefWidth="135" accessibleText="Playback speed"/>
+        <Label fx:id="rate" minWidth="48" alignment="CENTER_RIGHT"/>
+      </HBox>
+    </VBox>
+  </center>
+  <right>
+    <VBox spacing="12" prefWidth="282" styleClass="rail">
+      <VBox fx:id="settings" spacing="10" styleClass="panel">
+        <Label text="Maze settings" styleClass="section"/>
+        <HBox spacing="12">
+          <VBox spacing="4"><Label text="Rows"  styleClass="muted"/><TextField fx:id="rows" text="15" prefColumnCount="7"/></VBox>
+          <VBox spacing="4"><Label text="Columns"  styleClass="muted"/><TextField fx:id="cols" text="27" prefColumnCount="7"/></VBox>
+        </HBox>
+        <Label text="Seed" styleClass="muted"/>
+        <TextField fx:id="seed" text="42" onAction="#generate" accessibleText="Random seed"/>
+        <HBox spacing="8">
+          <Button text="Random Seed" onAction="#randomSeed" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+          <Button fx:id="exportButton" text="Export JSON" onAction="#export" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+        <Button text="Generate New Maze" fx:id="generateButton" onAction="#generate" maxWidth="Infinity" styleClass="primary"/>
+      </VBox>
+      <VBox spacing="10" styleClass="panel" VBox.vgrow="ALWAYS">
+        <Label text="Comparison" styleClass="section"/>
+        <Label text="Same maze  /  unit costs" styleClass="muted"/>
+        <Label fx:id="dfsStats" wrapText="true"/>
+        <Label fx:id="heapStats" wrapText="true"/>
+        <Label text="Solve time excludes playback." styleClass="muted"/>
+      </VBox>
+      <Label fx:id="notice" minHeight="38" maxWidth="265" wrapText="true" styleClass="notice"/>
+    </VBox>
+  </right>
+</BorderPane>
