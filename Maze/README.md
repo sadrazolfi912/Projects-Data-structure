@@ -1,6 +1,6 @@
 # Maze
 
-A Java 21 / JavaFX 21 university project for learning data structures and maze pathfinding. The starter contains a minimal interactive-independent grid preview and a pure Java model; solvers, generators, player movement and statistics are not implemented yet.
+A Java 21 / JavaFX 21 university project for learning data structures and maze pathfinding. Generate seeded mazes, play DFS and unit-cost Dijkstra recordings, compare their measurements and export versioned JSON.
 
 ## Setup
 
@@ -20,18 +20,18 @@ On Windows you can alternatively run `powershell -ExecutionPolicy Bypass -File s
 
 - `src/main/java/ir/maze`: app entry points and domain/UI packages.
 - `src/main/resources/ir/maze`: FXML, CSS and assets.
-- `src/test/java/ir/maze`: JUnit tests, initially model-only.
+- `src/test/java/ir/maze`: model, search, data structure, export and replay tests.
 - `docs`: requirements, algorithm contracts, architecture and report templates.
 - `examples`: input examples; no parser yet.
 - `scripts`: local launch/build helpers.
 
 ## Development scope
 
-Planned: custom stack/queue, DFS, BFS, generation, manual movement and algorithm visualization. Dijkstra, A*, JSON persistence, 3D and multiplayer are optional unless required by the instructor. See [task board](../TASKS.md) for ownership and acceptance.
+The custom stack supports search and generation. Dijkstra uses a custom min-heap. See [architecture](docs/ARCHITECTURE-FA.md), [algorithm notes](docs/ALGORITHMS-FA.md), [user guide](docs/USER-GUIDE-FA.md) and [test evidence](../docs/TEST-EVIDENCE.md).
 
 ## Current limitations
 
-The fixed preview grid is not a playable game; no path search or animation exists. Actual GUI execution and Maven tests must be confirmed by teammates. See [architecture](docs/ARCHITECTURE.md) and [requirements](docs/REQUIREMENTS.md).
+The available recordings cover Alireza's scope. Custom queue/BFS, manual movement, full game integration, A* and JSON import are still pending. The duration shown includes tracing during search and excludes playback. Generated mazes are connected.
 
 ## Equal team contribution
 
