@@ -4,13 +4,14 @@ University coursework: three independent projects in a single repository. Each p
 
 | Project | Focus | Contributors | Status |
 | --- | --- | --- | --- |
-| [Maze](Maze/README.md) | Java / JavaFX, graph traversal and pathfinding | Both teammates | Starter scaffold |
+| [Maze](Maze/README.md) | Java / JavaFX, graph traversal and pathfinding | Both teammates | DFS and Dijkstra playback under review |
 | [H-Tree](H-Tree/README.md) | Recursive H-tree (provisional interpretation) | Both teammates | Awaiting implementation |
 | [Gas Station](Gas-Station/README.md) | Queue-based simulation (provisional interpretation) | Both teammates | Awaiting implementation |
 
 ## Start here
 
 - [Team task board](TASKS.md): owners, dependencies and acceptance criteria.
+- [Engineering audit](docs/PROJECT-STATUS.md) and [evidence matrix](docs/TASK-MATRIX.md) distinguish this branch from separate delivery files.
 - [Contribution guide](CONTRIBUTING.md): branches, commits and review.
 - [Project coordination](docs/TEAM_PLAN.md): milestones and project boundaries.
 - [Maze](Maze/README.md): JDK 21, Maven and JavaFX launch instructions.
