@@ -1,21 +1,28 @@
 package ir.maze.controller;
 
+import javafx.event.EventHandler;
 import ir.maze.algorithm.*;
+import ir.maze.game.MazeGame;
 import ir.maze.generator.Backtracker;
 import ir.maze.service.Recording;
 import ir.maze.storage.MazeJson;
 import ir.maze.view.*;
+
 import java.nio.file.Files;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
+
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
 
 public final class MainController {
+
   @FXML private Canvas mazeCanvas, overlay;
   @FXML private Pane board, controls, settings;
   @FXML private TextField rows, cols, seed;
@@ -25,17 +32,38 @@ public final class MainController {
   @FXML private Button playButton, pauseButton, stepButton, resetButton, exportButton;
 
   private record Runs(long seed, Recording dfs, Recording heap) {}
+
   private Runs runs;
   private Playback playback;
   private Replay replay;
   private TraceLayer trace;
 
-  @FXML private void initialize() {
-    recordings.getItems().setAll("DFS", "Dijkstra");
+  // Store the manual game state.
+  private MazeGame game;
+  private boolean manualMode;
+
+  // Keep one keyboard handler for registration and removal.
+private final EventHandler<KeyEvent> keyHandler = this::handleKeyPress;
+
+  @FXML
+  private void initialize() {
+    recordings.getItems().setAll("DFS", "Dijkstra", "Manual Play");
     recordings.getSelectionModel().selectFirst();
+
     board.widthProperty().addListener(o -> resize());
     board.heightProperty().addListener(o -> resize());
     speed.valueProperty().addListener(o -> updateRate());
+
+// Listen for keyboard input.
+board.sceneProperty().addListener((observable, oldScene, newScene) -> {
+  if (oldScene != null) {
+    oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, keyHandler);
+  }
+  if (newScene != null) {
+    newScene.addEventFilter(KeyEvent.KEY_PRESSED, keyHandler);
+  }
+});
+
     generate();
   }
 
@@ -44,19 +72,24 @@ public final class MainController {
       int n = Integer.parseInt(field.getText().strip());
       if (n >= 1 && n <= 61) return n;
     } catch (NumberFormatException ignored) {
-      // Use the same message for out-of-range values and non-integers.
+      // Use the same message for invalid dimensions.
     }
-    throw new IllegalArgumentException(name + " must be an integer from 1 to 61.");
+
+    throw new IllegalArgumentException(
+        name + " must be an integer from 1 to 61.");
   }
 
-  @FXML private void randomSeed() {
+  @FXML
+  private void randomSeed() {
     seed.setText(Long.toString(ThreadLocalRandom.current().nextLong()));
     notice.setText("Press Generate to use this seed.");
   }
 
-  @FXML private void generate() {
+  @FXML
+  private void generate() {
     int r, c;
     long s;
+
     try {
       r = dimension(rows, "Rows");
       c = dimension(cols, "Columns");
@@ -68,30 +101,43 @@ public final class MainController {
       notice.setText(invalidSize.getMessage());
       return;
     }
+
     if (playback != null) playback.pause();
+
     busy(true);
     notice.setText("");
     statusLabel.setText("Computing…");
+
     var task = new Task<Runs>() {
-      @Override protected Runs call() {
+      @Override
+      protected Runs call() {
         var maze = new Backtracker().generate(r, c, s);
-        return new Runs(s, Recording.capture(maze, new DfsSolver()),
-            Recording.capture(maze, new Dijkstra(p -> 1)));
+
+        return new Runs(
+            s,
+            Recording.capture(maze, new DfsSolver()),
+            Recording.capture(maze, new Dijkstra(p -> 1))
+        );
       }
     };
+
     task.setOnSucceeded(e -> {
       runs = task.getValue();
+
       details.setText(r + " × " + c + "    /    Seed " + s);
       dfsStats.setText(summary("DFS", runs.dfs()));
       heapStats.setText(summary("Dijkstra", runs.heap()));
+
       busy(false);
       select();
     });
+
     task.setOnFailed(e -> {
       busy(false);
       statusLabel.setText("Generation failed");
       notice.setText("Could not build maze. Try a smaller size.");
     });
+
     Thread.startVirtualThread(task);
   }
 
@@ -100,43 +146,112 @@ public final class MainController {
     recordings.setDisable(busy || runs == null);
     settings.setDisable(busy);
     exportButton.setDisable(runs == null);
+
+    if (!busy && runs != null) {
+      updateModeControls();
+    }
   }
 
   private static String summary(String name, Recording run) {
     var m = run.measurement();
-    return String.format(Locale.ROOT, "%s    %.3f ms%n%d visited   ·   %s", name,
-        m.nanos()/1_000_000.0, m.visited(), m.result().found() ? m.edges()+" edges" : "No path");
+
+    return String.format(
+        Locale.ROOT,
+        "%s    %.3f ms%n%d visited   ·   %s",
+        name,
+        m.nanos() / 1_000_000.0,
+        m.visited(),
+        m.result().found() ? m.edges() + " edges" : "No path"
+    );
   }
 
-  @FXML private void select() {
+  // Select an algorithm or manual game mode.
+  @FXML
+  private void select() {
     if (runs == null) return;
-    if (playback != null) playback.reset();
-    var run = recordings.getSelectionModel().getSelectedIndex() == 0 ? runs.dfs() : runs.heap();
+
+    if (playback != null) {
+      playback.pause();
+    }
+
+    String selected = recordings.getSelectionModel().getSelectedItem();
+
+    manualMode = "Manual Play".equals(selected);
+
+    if (manualMode) {
+      game = new MazeGame(runs.dfs().maze());
+      replay = null;
+      playback = null;
+      trace = new TraceLayer(overlay, runs.dfs().maze());
+
+      updateModeControls();
+      resize();
+      renderManual();
+      board.requestFocus();
+      return;
+    }
+
+    game = null;
+
+    var run = "DFS".equals(selected)
+        ? runs.dfs()
+        : runs.heap();
+
     replay = new Replay(run);
     trace = new TraceLayer(overlay, run.maze());
     playback = new Playback(replay, this::render);
+
     updateRate();
+    updateModeControls();
     resize();
     render();
   }
 
+  // Update the controls for the selected mode.
+  private void updateModeControls() {
+    if (manualMode) {
+      playButton.setDisable(true);
+      pauseButton.setDisable(true);
+      stepButton.setDisable(true);
+      resetButton.setDisable(game == null);
+      speed.setDisable(true);
+    } else {
+      playButton.setDisable(false);
+      pauseButton.setDisable(true);
+      stepButton.setDisable(false);
+      resetButton.setDisable(false);
+      speed.setDisable(false);
+    }
+  }
+
   private void resize() {
-    if (runs == null) return;
+    if (runs == null || trace == null) return;
+
     for (var canvas : new Canvas[]{mazeCanvas, overlay}) {
       canvas.setWidth(board.getWidth());
       canvas.setHeight(board.getHeight());
     }
+
     MazeRenderer.draw(mazeCanvas, runs.dfs().maze());
-    trace.draw(replay);
+
+    if (manualMode && game != null) {
+      trace.drawPlayer(game.position());
+    } else if (replay != null) {
+      trace.draw(replay);
+    }
   }
 
   private void updateRate() {
-    if (playback != null) playback.speed(speed.getValue());
+    if (playback != null) {
+      playback.speed(speed.getValue());
+    }
+
     rate.setText(String.format(Locale.ROOT, "%.2f×", speed.getValue()));
   }
 
   private String phase() {
     if (replay.phase() == null) return "Starting";
+
     return switch (replay.phase()) {
       case VISIT, FRONTIER -> "Exploring";
       case BACKTRACK -> "Backtracking";
@@ -147,7 +262,10 @@ public final class MainController {
   }
 
   private void render() {
+    if (manualMode || replay == null || trace == null) return;
+
     trace.draw(replay);
+
     statusLabel.setText(switch (replay.state()) {
       case READY -> "Ready";
       case PLAYING -> phase();
@@ -155,46 +273,160 @@ public final class MainController {
       case SOLVED -> "Solved";
       case UNREACHABLE -> "No path";
     });
+
     visited.setText("Visited  " + replay.visited().size());
-    length.setText("Path  " + (replay.path().isEmpty() ? "—" : replay.path().size()-1));
+
+    length.setText(
+        "Path  " +
+        (replay.path().isEmpty() ? "—" : replay.path().size() - 1)
+    );
+
     boolean playing = replay.state() == Replay.State.PLAYING;
-    playButton.setText(replay.state() == Replay.State.PAUSED ? "Resume" : "Play");
+
+    playButton.setText(
+        replay.state() == Replay.State.PAUSED ? "Resume" : "Play"
+    );
+
     playButton.setDisable(playing || replay.finished());
     pauseButton.setDisable(!playing);
     stepButton.setDisable(playing || replay.finished());
     resetButton.setDisable(replay.state() == Replay.State.READY);
   }
 
-  @FXML private void export() {
-    playback.pause();
+  // Render the current manual game state.
+  private void renderManual() {
+    if (!manualMode || game == null || trace == null) return;
+
+    trace.drawPlayer(game.position());
+
+    visited.setText("Manual Play");
+    length.setText("Moves");
+
+    statusLabel.setText(
+        game.hasWon() ? "You won!" : "Manual Play"
+    );
+
+    if (game.hasWon()) {
+      notice.setText("Congratulations! You reached the goal.");
+    }
+  }
+
+  // Handle keyboard movement in manual mode.
+  private void handleKeyPress(KeyEvent event) {
+    if (!manualMode || game == null || game.hasWon()) return;
+
+    if (board.getScene() == null) return;
+
+    var focus = board.getScene().getFocusOwner();
+
+    if (focus instanceof TextInputControl ||
+        focus instanceof ComboBox<?>) {
+      return;
+    }
+
+    MazeGame.Direction direction = switch (event.getCode()) {
+      case UP, W -> MazeGame.Direction.UP;
+      case DOWN, S -> MazeGame.Direction.DOWN;
+      case LEFT, A -> MazeGame.Direction.LEFT;
+      case RIGHT, D -> MazeGame.Direction.RIGHT;
+      default -> null;
+    };
+
+    if (direction == null) return;
+
+    event.consume();
+
+    if (game.move(direction)) {
+      notice.setText("");
+      renderManual();
+    } else {
+      notice.setText("You cannot move through walls or outside the maze.");
+    }
+  }
+
+  @FXML
+  private void export() {
+    if (playback != null) {
+      playback.pause();
+    }
+
     var chooser = new FileChooser();
     chooser.setTitle("Export current maze");
     chooser.setInitialFileName("maze-" + runs.seed() + ".json");
-    chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
+
+    chooser.getExtensionFilters().add(
+        new FileChooser.ExtensionFilter("JSON", "*.json")
+    );
+
     var file = chooser.showSaveDialog(board.getScene().getWindow());
+
     if (file == null) return;
+
     var current = runs;
     double multiplier = speed.getValue();
+
     var task = new Task<Void>() {
-      @Override protected Void call() throws Exception {
-        Files.writeString(file.toPath(), MazeJson.export(current.dfs().maze(), current.seed(), multiplier));
+      @Override
+      protected Void call() throws Exception {
+        Files.writeString(
+            file.toPath(),
+            MazeJson.export(
+                current.dfs().maze(),
+                current.seed(),
+                multiplier
+            )
+        );
+
         return null;
       }
     };
+
     busy(true);
+
     task.setOnSucceeded(e -> {
       busy(false);
       notice.setText("Saved maze with seed " + current.seed());
     });
+
     task.setOnFailed(e -> {
       busy(false);
       notice.setText("Could not save JSON. Choose a writable file.");
     });
+
     Thread.startVirtualThread(task);
   }
 
-  @FXML private void play() { playback.play(); }
-  @FXML private void pause() { playback.pause(); }
-  @FXML private void step() { playback.step(); }
-  @FXML private void reset() { playback.reset(); }
+  @FXML
+  private void play() {
+    if (!manualMode && playback != null) {
+      playback.play();
+    }
+  }
+
+  @FXML
+  private void pause() {
+    if (!manualMode && playback != null) {
+      playback.pause();
+    }
+  }
+
+  @FXML
+  private void step() {
+    if (!manualMode && playback != null) {
+      playback.step();
+    }
+  }
+
+  // Reset the selected mode.
+  @FXML
+  private void reset() {
+    if (manualMode && game != null) {
+      game.reset();
+      notice.setText("");
+      renderManual();
+      board.requestFocus();
+    } else if (playback != null) {
+      playback.reset();
+    }
+  }
 }
