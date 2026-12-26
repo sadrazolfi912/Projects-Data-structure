@@ -319,10 +319,10 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
 
     var focus = board.getScene().getFocusOwner();
 
-    if (focus instanceof TextInputControl ||
-        focus instanceof ComboBox<?>) {
-      return;
-    }
+    // Handle movement only when the game board has focus.
+  if (focus != board) {
+  return;
+  }
 
     MazeGame.Direction direction = switch (event.getCode()) {
       case UP, W -> MazeGame.Direction.UP;
