@@ -4,7 +4,7 @@ name: Maze CI
 # Run CI when Maze files change.
 on:
   push:
-    branches: [main, feature/sadra-tasks]
+    branches: [main, feature/sadra-tasks, feature/sadra-maze]
     paths: ['Maze/**', '.github/workflows/maze-ci.yml']
 
   pull_request:
