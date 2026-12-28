@@ -21,8 +21,22 @@ A recursive fractal H-Tree project implemented in Java 21.
 
 ## Build and Test
 
-Build and test commands will be added after Maven setup.
+Run all tests:
 
+`mvn clean test`
+
+Build the project:
+
+`mvn clean package`
+
+## Current Status
+
+- Maven configuration completed.
+- Input validation implemented.
+- Recursive H-Tree generator implemented.
+- Generation controller implemented.
+- 11 automated tests passed.
+- JavaFX renderer integration is pending.
 ## Tasks
 
 See [TASKS.md](../TASKS.md) for team responsibilities.
