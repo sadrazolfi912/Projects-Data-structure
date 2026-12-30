@@ -58,4 +58,33 @@ public final class TraceLayer {
       g.fillRect(x + p.col()*size + 1, y + p.row()*size + 1, size-2, size-2);
     }
   }
+  // Draw the manual player on the overlay.
+  public void drawPlayer(Position player) {
+    var g = canvas.getGraphicsContext2D();
+    double width = canvas.getWidth();
+    double height = canvas.getHeight();
+
+    g.clearRect(0, 0, width, height);
+
+    size = Math.min(width / maze.cols(), height / maze.rows());
+    if (size <= 0) return;
+
+    x = (width - maze.cols() * size) / 2;
+    y = (height - maze.rows() * size) / 2;
+
+    double radius = Math.max(2, Math.min(20, size * .34));
+    double cx = x + (player.col() + .5) * size;
+    double cy = y + (player.row() + .5) * size;
+
+    g.setFill(AGENT);
+    g.fillOval(cx - radius, cy - radius, 2 * radius, 2 * radius);
+
+    g.setStroke(INK);
+    g.setLineWidth(Math.min(2, radius / 3));
+    g.strokeOval(cx - radius, cy - radius, 2 * radius, 2 * radius);
+
+    g.setFill(Color.WHITE);
+    g.fillOval(cx - radius * .37, cy - radius * .37,
+        radius * .74, radius * .74);
+  }
 }
