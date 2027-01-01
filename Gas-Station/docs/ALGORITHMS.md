@@ -1,9 +1,5 @@
 # Algorithms
 
-TODO: document actual design, assumptions, tests and evidence after implementation.
-
-# Algorithms
-
 ## FIFO Vehicle Assignment
 
 The dispatcher processes pumps in ascending ID order.

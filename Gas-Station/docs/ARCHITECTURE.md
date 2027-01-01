@@ -1,9 +1,5 @@
 # Architecture
 
-TODO: choose language and build tooling; define the domain and algorithm independently of presentation. Document boundaries and test strategy.
-
-# Architecture
-
 ## Model Layer
 
 - `Vehicle`: Represents an immutable vehicle with an ID, arrival time, and service duration.

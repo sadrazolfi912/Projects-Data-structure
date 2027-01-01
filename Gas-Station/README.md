@@ -1,21 +1,19 @@
-# Gas-Station
+# Gas Station
 
-Queue-based fuel station simulation (provisional). Status: scaffold only.
+The queue simulation follows the proposed [contract](docs/CONTRACT.md) from [issue #1](https://github.com/sadrazolfi912/Projects-Data-structure/issues/1). This branch depends on PR #6. It supplies G01, G03, G05, G07 and G09. Final G06/G08 orchestration and controls remain separate.
 
-## Scope
-If the assignment is a queue simulation: vehicles, FIFO queue, pumps, service times, deterministic event ordering and statistics. If the assignment is the circular gas-station algorithm, revise the design and tasks before coding.
+## Verify and demonstrate
 
-## Structure
-- `src/main`: provisional logical packages; adapt to chosen language.
-- `src/test`: independent tests.
-- `docs`: requirements, architecture and report templates.
-- `examples`, `screenshots`, `scripts`: independent project assets.
+Use JDK 21 and Maven 3.9+ from Gas-Station. On Windows PowerShell run
 
-## Build and run
-Not available yet. Confirm the assignment and choose the technology with the team, then add a project-local build configuration and exact commands. No dependency on Maze or the other project.
+~~~powershell
+mvn clean verify
+java -cp "target/classes;target/test-classes" simulation.StationDemo 1:0:5 2:0:5 3:1:2 4:5:3
+~~~
 
-## Tasks
-See [team task board](../TASKS.md). No source implementation, test results or screenshots are claimed.
+Use a colon between classpath entries on Linux or macOS. Each argument is id:arrival:duration in seconds. The two-pump driver lives in test sources. It consumes actual arrivals, scheduler batches, pump events and immutable snapshots. Run it again for a fresh station. The example finishes at 8 seconds with four completions, 4 seconds total waiting and 15 busy pump-seconds.
+
+[Simulation](docs/SIMULATION.md) · [Data structures](docs/DATA_STRUCTURES.md) · [Complexity](docs/TIME_COMPLEXITY.md) · [Team responsibilities](../TASKS.md)
 
 ## Equal team contribution
 
