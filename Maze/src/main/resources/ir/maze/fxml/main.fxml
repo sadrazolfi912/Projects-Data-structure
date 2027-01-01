@@ -154,6 +154,7 @@
         <Label text="Comparison" styleClass="section"/>
         <Label text="Same maze  /  unit costs" styleClass="muted"/>
         <Label fx:id="dfsStats" wrapText="true"/>
+        <Label fx:id="bfsStats" wrapText="true"/>
         <Label fx:id="heapStats" wrapText="true"/>
         <Label text="Solve time excludes playback."
             styleClass="muted"/>

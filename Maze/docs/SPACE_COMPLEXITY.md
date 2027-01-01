@@ -1,3 +1,3 @@
 # Space complexity
 
-Expected DFS/BFS auxiliary storage O(V) for visited, predecessors and frontier. Separately account for stored visit events, grid and output path. Update after implementation.
+The grid and the visited or weight arrays take O(N) space. DFS holds at most V positions in its linked stack. Dijkstra stores distances, predecessor links, and up to O(E+1) heap entries. On this grid E=O(V). Storage for one recording, validation sets, replay state and the current transfer path is O(N). The UI keeps a bounded number of recordings and two canvas buffers. No quadratic transfer sequence is materialized. JSON output uses O(N) space.

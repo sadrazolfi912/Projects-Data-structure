@@ -1,22 +1,24 @@
 package ir.maze.controller;
 
 import javafx.event.EventHandler;
-import ir.maze.algorithm.*;
+import ir.maze.algorithm.Step;
+import ir.maze.algorithm.TracedSolver;
 import ir.maze.game.MazeGame;
 import ir.maze.generator.Backtracker;
+import ir.maze.service.Comparison;
 import ir.maze.service.Recording;
 import ir.maze.storage.MazeJson;
 import ir.maze.view.*;
 
 import java.nio.file.Files;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
@@ -26,12 +28,25 @@ public final class MainController {
   @FXML private Canvas mazeCanvas, overlay;
   @FXML private Pane board, controls, settings;
   @FXML private TextField rows, cols, seed;
-  @FXML private Label statusLabel, notice, details, rate, visited, length, dfsStats, heapStats;
+  @FXML private Label statusLabel, notice, details, rate, visited, length, dfsStats, heapStats, bfsStats;
   @FXML private ComboBox<String> recordings;
   @FXML private Slider speed;
   @FXML private Button playButton, pauseButton, stepButton, resetButton, exportButton;
 
-  private record Runs(long seed, Recording dfs, Recording heap) {}
+  private record Runs(long seed, Comparison.Runs searches) {
+    Recording dfs() { return searches.dfs(); }
+  }
+
+  private final Optional<TracedSolver> breadthFirst;
+
+  public MainController() {
+    this(Optional.empty());
+  }
+
+  /** M04 integration point for an FXMLLoader controller factory. */
+  public MainController(Optional<TracedSolver> breadthFirst) {
+    this.breadthFirst = java.util.Objects.requireNonNull(breadthFirst);
+  }
 
   private Runs runs;
   private Playback playback;
@@ -48,6 +63,9 @@ private final EventHandler<KeyEvent> keyHandler = this::handleKeyPress;
   @FXML
   private void initialize() {
     recordings.getItems().setAll("DFS", "Dijkstra", "Manual Play");
+    if (breadthFirst.isPresent()) recordings.getItems().add(1, "BFS");
+    bfsStats.setVisible(breadthFirst.isPresent());
+    bfsStats.setManaged(breadthFirst.isPresent());
     recordings.getSelectionModel().selectFirst();
 
     board.widthProperty().addListener(o -> resize());
@@ -113,11 +131,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
       protected Runs call() {
         var maze = new Backtracker().generate(r, c, s);
 
-        return new Runs(
-            s,
-            Recording.capture(maze, new DfsSolver()),
-            Recording.capture(maze, new Dijkstra(p -> 1))
-        );
+        return new Runs(s, Comparison.capture(maze, breadthFirst));
       }
     };
 
@@ -126,7 +140,8 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
 
       details.setText(r + " × " + c + "    /    Seed " + s);
       dfsStats.setText(summary("DFS", runs.dfs()));
-      heapStats.setText(summary("Dijkstra", runs.heap()));
+      heapStats.setText(summary("Dijkstra", runs.searches().dijkstra()));
+      runs.searches().bfs().ifPresent(b -> bfsStats.setText(summary("BFS", b)));
 
       busy(false);
       select();
@@ -145,7 +160,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     controls.setDisable(busy || runs == null);
     recordings.setDisable(busy || runs == null);
     settings.setDisable(busy);
-    exportButton.setDisable(runs == null);
+    exportButton.setDisable(busy || runs == null);
 
     if (!busy && runs != null) {
       updateModeControls();
@@ -161,7 +176,9 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
         name,
         m.nanos() / 1_000_000.0,
         m.visited(),
-        m.result().found() ? m.edges() + " edges" : "No path"
+        (m.result().found() ? m.edges() + " edges" : "No path")
+            + ("DFS".equals(name) ? " · " + run.count(Step.Kind.BACKTRACK) + " returns"
+                : " · " + run.count(Step.Kind.FRONTIER) + " offers")
     );
   }
 
@@ -193,9 +210,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
 
     game = null;
 
-    var run = "DFS".equals(selected)
-        ? runs.dfs()
-        : runs.heap();
+    var run = runs.searches().select(selected);
 
     replay = new Replay(run);
     trace = new TraceLayer(overlay, run.maze());

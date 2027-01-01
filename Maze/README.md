@@ -31,7 +31,7 @@ The custom stack supports search and generation. Dijkstra uses a custom min-heap
 
 ## Current limitations
 
-The available recordings cover Alireza's scope. Custom queue/BFS, manual movement, full game integration, A* and JSON import are still pending. The duration shown includes tracing during search and excludes playback. Generated mazes are connected.
+The available recordings cover Alireza's scope. Manual Play uses arrow keys or WASD with board focus. Custom queue/BFS, A* and JSON import are still pending. See the [comparison contract](docs/COMPARISON.md). The duration shown includes tracing during search and excludes playback. Generated mazes are connected.
 
 ## Equal team contribution
 
