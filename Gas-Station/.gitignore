@@ -1,3 +1,6 @@
-# Extend for the selected language.
+# Ignore generated Maven build files.
+target/
+
+# Ignore local environment and log files.
 .env
 *.log
