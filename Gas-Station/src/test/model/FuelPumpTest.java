@@ -144,4 +144,18 @@ class FuelPumpTest {
 
         assertFalse(pump.isBusy());
     }
+    // Tests that time overflow does not change the pump state.
+@Test
+void shouldRejectTimeOverflowWithoutChangingState() {
+    FuelPump pump = new FuelPump(1);
+    Vehicle vehicle = new Vehicle(10, 0, Long.MAX_VALUE);
+
+    assertThrows(
+            ArithmeticException.class,
+            () -> pump.start(vehicle, 1)
+    );
+
+    assertFalse(pump.isBusy());
+    assertTrue(pump.pendingEnd().isEmpty());
+}
 }
