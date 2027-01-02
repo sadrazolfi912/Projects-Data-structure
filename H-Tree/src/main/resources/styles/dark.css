@@ -1,0 +1,7 @@
+.root {
+    -workspace:#0f141f; -panel:#1b2434; -soft:#222d40; -section:#212c3e; -field:#161e2d;
+    -ink:#eff5ff; -muted:#bccce0; -navy:#0f1829; -line:#364358; -edge:#42526a;
+    -shadow:rgba(0,0,0,.4); -main:#2965e9; -knob:#3889ed; -pale:#aec2d9;
+    -track:#354258; -toggle:#455469; -ball:#8fa3b8; -hover:#334562;
+    -error:#ffaaa3; -rose:#542835; -amber:#50361f; -caution:#ffdb97;
+}
