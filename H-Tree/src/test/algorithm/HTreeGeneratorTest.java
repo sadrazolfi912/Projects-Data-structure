@@ -43,12 +43,25 @@ class HTreeGeneratorTest {
         }
     }
 
-    // Reject invalid depth.
+    @Test void zeroDepthIsTheEmptyBaseCase() {
+        assertEquals(List.of(), generator.generate(0, 0, 100, 0));
+        new generator.HTreeController().render(0, 0, 100, 0, list -> assertTrue(list.isEmpty()));
+    }
+
+    @Test void rejectsUnrepresentableChildrenAtSource() {
+        for (double size : new double[]{Double.MAX_VALUE, Double.MIN_VALUE, Double.NaN})
+            assertThrows(IllegalArgumentException.class, () -> generator.generate(0, 0, size, 4));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(Double.NaN, 0, 1, 0));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(1e30, 0, 1, 1));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(0, 0, 100, 8));
+        assertThrows(UnsupportedOperationException.class, () -> generator.generate(0, 0, 1, 2).clear());
+    }
+
     @Test
     void rejectsInvalidDepth() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> generator.generate(0, 0, 100, 0)
+                () -> generator.generate(0, 0, 100, -1)
         );
     }
 }
