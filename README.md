@@ -1,29 +1,24 @@
-# Data Structures Projects
+# پروژه‌های ساختمان داده
 
-University coursework: three independent projects in a single repository. Each project owns its source code, tests, documentation, dependencies and run instructions.
+برای اجرای سه برنامهٔ این تحویل، [نسخهٔ یکپارچه](https://github.com/sadrazolfi912/Projects-Data-structure/tree/integration/r03-university) را بگیرید. شاخه‌های هر پروژه و مستندات جداگانه برای بازبینی ارائه شده‌اند.
 
-| Project | Focus | Contributors | Status |
-| --- | --- | --- | --- |
-| [Maze](Maze/README.md) | Java / JavaFX, graph traversal and pathfinding | Both teammates | DFS, Dijkstra and manual play, BFS pending |
-| [H-Tree](H-Tree/README.md) | Recursive H-tree | Both teammates | Generator on main, renderer in review |
-| [Gas Station](Gas-Station/README.md) | Queue-based simulation (provisional interpretation) | Both teammates | Pump and dispatcher on main, scheduler and queue under review |
+| برنامه | کاربرد | کد آزموده‌شده | بازبینی |
+|---|---|---|---|
+| Maze | حل هزارتو با DFS و بازی دستی | [راهنما و اجرا](https://github.com/sadrazolfi912/Projects-Data-structure/tree/302eaf5f97b06b7a99363d96820d379debb1c4fe/Maze) | [#15](https://github.com/sadrazolfi912/Projects-Data-structure/pull/15) |
+| H-Tree | هندسهٔ بازگشتی و رسم | [راهنما و اجرا](https://github.com/sadrazolfi912/Projects-Data-structure/tree/f731baeddb44fa7239b00b5da80b18c5aa38ae93/H-Tree) | [#14](https://github.com/sadrazolfi912/Projects-Data-structure/pull/14) |
+| Gas-Station | صف چندپمپی و آمار | [راهنما و اجرا](https://github.com/sadrazolfi912/Projects-Data-structure/tree/cf38d4558f763ed07b3fbaed73cf05e8f6570ab3/Gas-Station) | [#13](https://github.com/sadrazolfi912/Projects-Data-structure/pull/13) |
 
-## Start here
+در هر یک از پوشه‌های Maze، H-Tree و Gas-Station جداگانه کار کنید. برای اجرا به JDK 21 و Maven 3.9 یا جدیدتر و محیط گرافیکی نیاز دارید. در پوشهٔ همین پروژه فرمان‌های زیر را اجرا کنید. بار اول Maven کتابخانه‌های JavaFX و JUnit را دریافت می‌کند.
 
-- [R02 demonstration guide and evidence](docs/R02/README.md) with separate tested revisions for each project.
-- [Persian presentation notes](docs/R02/PRESENTATION-FA.md).
+~~~shell
+mvn clean verify
+mvn javafx:run
+~~~
 
-- [Team task board](TASKS.md): owners, dependencies and acceptance criteria.
-- [Engineering audit](docs/PROJECT-STATUS.md) and [evidence matrix](docs/TASK-MATRIX.md) distinguish this branch from separate delivery files.
-- [Contribution guide](CONTRIBUTING.md): branches, commits and review.
-- [Project coordination](docs/TEAM_PLAN.md): milestones and project boundaries.
-- [Maze](Maze/README.md): JDK 21, Maven and JavaFX launch instructions.
+فرمان اول آزمون‌ها را اجرا می‌کند. برای اجرای فقط آزمون‌های JUnit از `mvn test` استفاده کنید.
 
-No root build is required. Run each project from its own directory. The review branches use JDK 21 and Maven. Instructor scope and joint final acceptance are still open. Earlier audit documents are historical.
+[تقسیم کار](TASKS.md) · [قراردادها](docs/R03/CONTRACTS.md) · [شواهد](docs/R03/VERIFY.md) · [یادداشت ارائه](docs/R03/PRESENTATION-FA.md) · [پرسش‌ها](docs/R03/QUESTIONS-FA.md)
 
-## Team
+گزارش‌های قبلی و بردهای پوشهٔ docs خارج از R03 سوابق تاریخی هستند. حساب sardardev0001 تغییرات تکمیلی این مرحله را با کمک هوش مصنوعی انجام داده است. مالکیت اولیه در TASKS محفوظ است.
 
-- [sardardev0001](https://github.com/sardardev0001)
-- [sadrazolfi912](https://github.com/sadrazolfi912)
-
-Both contributors implement, test, document and present each of the three projects. The task board targets an equal workload within each individual project, including optional Maze work if approved. Each contributor reviews the other contributor's pull requests. See [TASKS.md](TASKS.md) for individual ownership.
+صورت رسمی استاد در فایل‌ها و مخزن بررسی‌شده پیدا نشد. تفسیر پروژه‌ها بر اساس درخواست R03، جدول TASKS و نیازمندی‌های تیم است. تصمیم DFS درخواست مالک است. تأیید مشترک دامنه و قرارداد Issue #1، پذیرش دانشگاهی و تصمیم ادغام در main جداگانه باقی می‌مانند.
