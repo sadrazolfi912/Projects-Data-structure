@@ -1,24 +1,24 @@
-# Gas Station
+# Gas-Station
 
-The queue simulation follows the proposed [contract](docs/CONTRACT.md) from [issue #1](https://github.com/sadrazolfi912/Projects-Data-structure/issues/1). This branch depends on PR #6. It supplies G01, G03, G05, G07 and G09. Final G06/G08 orchestration and controls remain separate.
+`StationApp` تعداد پمپ‌ها را از ۱ تا ۶۴ می‌گیرد. هر خط یک خودرو با قالب `id:arrival:duration` است. شناسهٔ صحیح مثبت باید یکتا باشد. زمان ورود نامنفی و مدت خدمت مثبت است. زمان با ثانیهٔ صحیح long از صفر اندازه‌گیری می‌شود. ورودی خالی بلافاصله پایان می‌یابد. سرریز ساعت، مجموع اشغال یا انتظار پیش از شروع رد می‌شود. بررسی ظرفیت عددی با مرتب‌سازی پایدار خودروها و پیگیری نزدیک‌ترین زمان آزاد شدن پمپ انجام می‌شود.
 
-## Verify and demonstrate
+## ساخت و اجرا
 
-Use JDK 21 and Maven 3.9+ from Gas-Station. On Windows PowerShell run
+برای اجرا به JDK 21 و Maven 3.9 یا جدیدتر و محیط گرافیکی نیاز دارید. در پوشهٔ همین پروژه فرمان‌های زیر را اجرا کنید. بار اول Maven کتابخانه‌های JavaFX و JUnit را دریافت می‌کند.
 
-~~~powershell
+~~~shell
 mvn clean verify
-java -cp "target/classes;target/test-classes" simulation.StationDemo 1:0:5 2:0:5 3:1:2 4:5:3
+mvn javafx:run
 ~~~
 
-Use a colon between classpath entries on Linux or macOS. Each argument is id:arrival:duration in seconds. The two-pump driver lives in test sources. It consumes actual arrivals, scheduler batches, pump events and immutable snapshots. Run it again for a fresh station. The example finishes at 8 seconds with four completions, 4 seconds total waiting and 15 busy pump-seconds.
+فرمان اول آزمون‌ها را اجرا می‌کند. برای اجرای فقط آزمون‌های JUnit از `mvn test` استفاده کنید.
 
-[Simulation](docs/SIMULATION.md) · [Data structures](docs/DATA_STRUCTURES.md) · [Complexity](docs/TIME_COMPLEXITY.md) · [Team responsibilities](../TASKS.md)
+نقطهٔ ورود `application.StationApp` است. [راهنمای فنی، تحلیل هزینه و دمو](docs/PROJECT_REPORT_FA.md) و [تقسیم کار](../TASKS.md) را ببینید. تغییرات R03 را حساب sardardev0001 با کمک هوش مصنوعی انجام داده است. صورت رسمی استاد در دسترس نبود.
 
-## Equal team contribution
+## تصاویر اجرا
 
-- Alireza: vehicle/event contract, FIFO queue, event scheduler and queue display.
-- Sadra: pump model, fueling logic, dispatcher and pump/statistics display.
-- Both: tests, bug fixes, documentation and review.
+![gas-queue](screenshots/gas-queue.png)
 
-See [TASKS.md](../TASKS.md) for individual acceptance criteria and dependencies.
+![gas-tie](screenshots/gas-tie.png)
+
+![gas-complete](screenshots/gas-complete.png)

@@ -24,3 +24,6 @@
 
 - `PumpDisplay`: Displays pump IDs, availability, current vehicle IDs, and service completion times.
 - `StatisticsDisplay`: Displays completed vehicles, total waiting time, average waiting time, and total pump busy time.
+
+
+StationApp runs Station with the manual queue, Scheduler and Dispatcher. Pump snapshots are already ordered. See [production behavior and costs](PROJECT_REPORT_FA.md).

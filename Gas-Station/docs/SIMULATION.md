@@ -1,7 +1,28 @@
-# G09 integration example
+# چرخهٔ شبیه‌سازی
 
-StationDemo implements Simulation in test scope. Each step reads the earliest batch, finishes services, enqueues arrivals, calls Dispatcher once, schedules returned end events and publishes one Snapshot. PumpDisplay and StatisticsDisplay run on the same station. QueueView prints second, event deltas, phase, size and FIFO IDs. A null snapshot renders an unavailable message. A new driver supplies a fresh initial state.
 
-Only arrived vehicles enter the queue. Do not mix future arrivals in a dispatch call. Dispatcher can partially advance a batch if a later service throws. G06 must decide how to preflight delayed-service overflow and handle such errors before production use.
 
-StationIntegrationTest checks tied releases and arrival, reset via a new instance, duplicate IDs, empty input, immutable views, elapsed occupancy, reproducible execution and conservation over 10,000 vehicles. The final student-facing simulation and interactive controls still require G06/G08.
+۱. `Scheduler` با TreeMap کمترین ثانیه را انتخاب می‌کند. `Station` ابتدا رویدادهای SERVICE_END را پردازش می‌کند. فقط پایان منطبق با pendingEnd پمپ را آزاد می‌کند.
+
+۲. ورودهای همان ثانیه به ترتیب ورودی به انتهای VehicleQueue می‌روند. صف دستی Fifo به سر و ته فهرست پیوندی اشاره دارد. افزودن و برداشتن O(1) و کپی q خودرو Θ(q) هزینه دارد. روی صف خالی peek و dequeue مقدار Optional.empty می‌دهند.
+
+۳. `Dispatcher` پمپ‌های آزاد را با شناسهٔ صعودی انتخاب می‌کند. پیش از تغییر وضعیت، امکان شروع همهٔ تخصیص‌های آن گروه را بررسی می‌کند. نخستین خودرو زودتر خدمت می‌گیرد و برای هر شروع، زمان‌بند پایان را در زمان شروع به اضافهٔ مدت خدمت ثبت می‌کند.
+
+۴. نمای ثابت Snapshot ساعت، صف، رخدادهای گام، خودروهای در حال خدمت و آمار را نگه می‌دارد. QueueView از علامت مثبت برای ورود و منفی برای پایان استفاده می‌کند. PumpDisplay از وضعیت تغییرناپذیر پمپ‌ها و StatisticsDisplay از آمار همان گام می‌خواند. Reset اجرای جاری را پایان می‌دهد و ویرایش را دوباره فعال می‌کند.
+
+انتظار هر خودروی تکمیل‌شده برابر شروع منهای ورود است. میانگین بر تعداد تکمیل‌شده تقسیم می‌شود. اشغال شامل زمان سپری‌شدهٔ خدمت‌های فعال است. بهره‌وری از تقسیم مجموع اشغال بر تعداد پمپ ضربدر زمان سپری‌شده به دست می‌آید. برای مخرج صفر مقدار صفر نمایش داده می‌شود.
+
+برای n خودرو و p پمپ، آماده‌سازی O(n log(n+1)+n log(p+1)+p log(p+1)) زمان می‌برد. در یک گام با k رویداد، a تخصیص و q منتظر، زمان مورد انتظار O((a+1) log(n+1)+k+p+q) است. تقویم و حالت جاری O(n+p) فضا دارند. تکرار کپی کل صف در ازدحام شدید می‌تواند در مجموع Θ(n²) هزینه داشته باشد.
+
+## سناریوی نمایش
+
+دو پمپ و چهار سطر زیر را با Step پیش ببرید. بعد از ثانیهٔ ۱ صف شامل خودروی ۳ است. در ثانیهٔ ۵ ابتدا هر دو پمپ آزاد می‌شوند، سپس خودروی ۴ وارد می‌شود. خودروی ۳ به پمپ ۱ می‌رسد. با Start یا Resume اجرا را ادامه دهید و Pause و Reset را امتحان کنید.
+
+~~~text
+1:0:5
+2:0:5
+3:1:2
+4:5:3
+~~~
+
+در ثانیهٔ ۸ هر چهار خودرو خدمت گرفته‌اند. فقط خودروی ۳ چهار ثانیه انتظار کشیده است. میانگین یک ثانیه، اشغال ۱۵ پمپ‌ثانیه و بهره‌وری ۱۵/۱۶ یا ۹۳٫۷۵٪ است.
