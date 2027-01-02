@@ -11,9 +11,30 @@ public final class TreeCanvas extends Region {
     private final Canvas canvas = new Canvas();
     private List<Segment> lines = List.of();
     private int rendered;
+    private final javafx.scene.image.ImageView surface = new javafx.scene.image.ImageView();
+    private javafx.scene.image.WritableImage pixels;
+
+    /** Publish the latest completed worker frame on the FX thread. */
+    public void present(Picture.Frame frame) {
+        var image=frame.image();
+        int w=image.getWidth(),h=image.getHeight();
+        if (pixels==null || pixels.getWidth()!=w || pixels.getHeight()!=h) {
+            pixels=new javafx.scene.image.WritableImage(w,h);
+            surface.setImage(pixels);
+        }
+        var data=(java.awt.image.DataBufferInt)image.getRaster().getDataBuffer();
+        pixels.getPixelWriter().setPixels(0,0,w,h,javafx.scene.image.PixelFormat.getIntArgbPreInstance(),
+            data.getData(),0,w);
+        rendered=frame.counts().rendered();
+        surface.setVisible(true);
+        canvas.setVisible(false);
+        requestLayout();
+    }
 
     public TreeCanvas() {
-        getChildren().add(canvas);
+        surface.setVisible(false);
+        surface.setManaged(false);
+        getChildren().addAll(canvas,surface);
         setMinSize(0, 0);
     }
 
@@ -21,6 +42,8 @@ public final class TreeCanvas extends Region {
         var candidate = List.copyOf(input);
         // Reject unrepresentable extents before replacing the last valid drawing.
         new Viewport(256, 256, 16).fit(candidate);
+        canvas.setVisible(true);
+        surface.setVisible(false);
         lines = candidate;
         requestLayout();
     }
@@ -29,6 +52,12 @@ public final class TreeCanvas extends Region {
 
     @Override protected void layoutChildren() {
         double width = getWidth(), height = getHeight();
+        if (surface.isVisible()) {
+            surface.setFitWidth(width);
+            surface.setFitHeight(height);
+            surface.setPreserveRatio(true);
+            return;
+        }
         canvas.setWidth(width);
         canvas.setHeight(height);
         var g = canvas.getGraphicsContext2D();

@@ -28,4 +28,23 @@ public final class SvgRenderer {
     }
     return out.append("</svg>").toString();
   }
+
+  public Plot.Counts write(Plot.Scene scene,java.io.Writer out) throws java.io.IOException {
+    var c=scene.camera();
+    var ink=new VectorInk(out);
+    var plot=new Plot(scene,ink);
+    out.write("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\""+c.width()+"\" height=\""+c.height()+
+        "\" viewBox=\"0 0 "+c.width()+" "+c.height()+"\" stroke-linecap=\"round\">\n");
+    if (scene.options().background())
+      out.write("<rect width=\"100%\" height=\"100%\" fill=\""+VectorInk.rgb(plot.paper)+"\"/>\n");
+    out.write("<g id=\"construction\">\n");
+    try {
+      var counts=plot.draw(false);
+      ink.flush();
+      out.write("</g>\n</svg>\n");
+      return counts;
+    } catch (java.io.UncheckedIOException ex) {
+      throw ex.getCause();
+    }
+  }
 }

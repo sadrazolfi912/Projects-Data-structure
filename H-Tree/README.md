@@ -1,26 +1,22 @@
 # H-Tree Visualizer · R05
 
-`HTreeApp` از `Drawing` و `HTreeController` برای فراخوانی `HTreeGenerator` استفاده می‌کند. در هر H با مرکز (x,y) و طول L، خط افقی از x−L/2 تا x+L/2 روی y است. دو خط عمودی در دو سر آن بین y−L/2 و y+L/2 رسم می‌شوند. محور y به پایین افزایش می‌یابد. Point، Segment و HShape تغییرناپذیرند.
-
-## ساخت و اجرا
-
-برای اجرا به JDK 21 و Maven 3.9 یا جدیدتر و محیط گرافیکی نیاز دارید. در پوشهٔ همین پروژه فرمان‌های زیر را اجرا کنید. بار اول Maven کتابخانه‌های JavaFX و JUnit را دریافت می‌کند.
+برنامهٔ JavaFX برای دیدن بازگشت، مختصات و تعداد پاره‌خط‌های درخت H. در پوشهٔ H-Tree با JDK 21 و Maven 3.9 یا جدیدتر اجرا کنید.
 
 ~~~shell
 mvn clean verify
 mvn javafx:run
 ~~~
 
-فرمان اول آزمون‌ها را اجرا می‌کند. برای اجرای فقط آزمون‌های JUnit از `mvn test` استفاده کنید.
+نقطهٔ ورود application.HTreeApp است. در نخستین ساخت به وابستگی‌های Maven نیاز دارید. پس از آماده شدن مخزن محلی، هر دو دستور با گزینهٔ -o آفلاین اجرا می‌شوند.
 
-نقطهٔ ورود `application.HTreeApp` است. [راهنمای فنی، تحلیل هزینه و دمو](docs/PROJECT_REPORT_FA.md) و [تقسیم کار](../TASKS.md) را ببینید. تغییرات R03 را حساب sardardev0001 با کمک هوش مصنوعی انجام داده است. صورت رسمی استاد در دسترس نبود.
+با عمق ۴ و طول ۴۰۰، Generate H-Tree را بزنید. چرخ ماوس برای بزرگ‌نمایی و کشیدن بوم برای جابه‌جایی است. در تنظیمات می‌توانید تم، شبکه و محدودهٔ خروجی را تغییر دهید. نقشهٔ کوچک در بزرگ‌نمایی حداقل ۱۵۰٪ فعال است.
 
-## تصاویر اجرا
+[گزارش فارسی](docs/PROJECT_REPORT_FA.md) · [آزمون‌ها و بازتولید](docs/R05.md) · [هشت نما](screenshots/r05) · [نمونهٔ PNG](examples/r05/depth-4.png) · [نمونهٔ SVG](examples/r05/depth-4.svg) · [تقسیم کار](../TASKS.md)
 
-![tree-2](screenshots/tree-2.png)
+![درخت عمق چهار](screenshots/r05/04-depth-04-light.png)
 
-![tree-4](screenshots/tree-4.png)
+![نمای بزرگ‌شده](screenshots/r05/06-zoomed-350-percent.png)
 
-![tree-7](screenshots/tree-7.png)
+![تم تیره](screenshots/r05/08-depth-04-dark.png)
 
-![tree-invalid](screenshots/tree-invalid.png)
+[نسخهٔ پیشین](screenshots/tree-4.png) در تاریخچه محفوظ است. پیاده‌سازی R05 با حساب sardardev0001 و کمک هوش مصنوعی انجام شد.
