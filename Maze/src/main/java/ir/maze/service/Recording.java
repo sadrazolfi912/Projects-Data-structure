@@ -6,7 +6,12 @@ import ir.maze.model.Position;
 import java.util.*;
 
 /** One timed search. Presentation-only return and solution steps are outside the timer. */
-public record Recording(Maze maze, Comparison.Measurement measurement, List<Step> steps) {
+public record Recording(Maze maze, Measurement measurement, List<Step> steps) {
+  public record Measurement(SolverResult result, long nanos) {
+    public int visited() { return result.visitOrder().size(); }
+    public int edges() { return result.path().size() - 1; }
+  }
+
   public Recording {
     steps = List.copyOf(steps);
   }
@@ -38,47 +43,37 @@ public record Recording(Maze maze, Comparison.Measurement measurement, List<Step
 
     if (steps.getFirst().kind() != Step.Kind.VISIT)
       throw new IllegalArgumentException("Expected initial visit");
-    Position cursor = maze.start();
-    var discovered = new HashSet<Position>();
-    var expanded = new HashSet<Position>();
-    boolean frontierAllowed = false;
+    var stack = new ArrayList<Position>();
     for (var step : steps) {
       Position next = step.cell();
       if (!maze.isWalkable(next)) throw new IllegalArgumentException("Blocked step");
       switch (step.kind()) {
         case VISIT -> {
-          if (!cursor.equals(next) && !maze.neighbors(cursor).contains(next)
-              && !discovered.contains(next))
-            throw new IllegalArgumentException("Missing frontier parent for non-adjacent visit");
-          if (discovered.contains(next) && !discovered.contains(cursor))
-            throw new IllegalArgumentException("Missing parent chain");
-          if (next.equals(maze.start())) discovered.add(next);
-          expanded.add(next);
-          cursor = next;
-          frontierAllowed = true;
-        }
-        case FRONTIER -> {
-          if (!frontierAllowed || !discovered.contains(cursor) || expanded.contains(next)
-              || !maze.neighbors(cursor).contains(next))
-            throw new IllegalArgumentException("Frontier must follow its visited parent");
-          discovered.add(next);
+          if (!stack.isEmpty() && !maze.neighbors(stack.getLast()).contains(next))
+            throw new IllegalArgumentException("Non-adjacent visit");
+          stack.add(next);
         }
         case BACKTRACK -> {
-          if (!expanded.contains(next) || !maze.neighbors(cursor).contains(next))
+          if (stack.size() < 2 || !stack.get(stack.size() - 2).equals(next))
             throw new IllegalArgumentException("Invalid backtrack");
-          cursor = next;
-          frontierAllowed = false;
+          stack.removeLast();
         }
         default -> throw new IllegalArgumentException("Presentation step in solver output");
       }
     }
-    if (result.found() && !cursor.equals(maze.goal()))
-      throw new IllegalArgumentException("Successful trace must finish at goal");
+    if (result.found() && !stack.equals(path))
+      throw new IllegalArgumentException("Trace and path disagree");
+  }
+
+  public static Recording capture(Maze maze) {
+    return capture(maze, new DfsSolver());
   }
 
   public static Recording capture(Maze maze, TracedSolver solver) {
     var steps = new ArrayList<Step>();
-    var measurement = Comparison.measure(maze, m -> solver.solve(m, steps::add));
+    long start = System.nanoTime();
+    var result = solver.solve(maze, steps::add);
+    var measurement = new Measurement(result, System.nanoTime() - start);
     validate(maze, measurement.result(), steps);
     var path = measurement.result().path();
     for (int i = path.size() - 2; i >= 0; --i) {

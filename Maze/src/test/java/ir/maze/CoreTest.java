@@ -18,15 +18,20 @@ class CoreTest {
     var s = new LinkedStack<Integer>();
     s.push(3);
     s.push(7);
+    assertEquals(7, s.peek());
     assertEquals(7, s.pop());
     assertEquals(3, s.pop());
+    assertTrue(s.isEmpty());
     assertThrows(NoSuchElementException.class, s::pop);
+    assertThrows(NoSuchElementException.class, s::peek);
+    s.push(1);
+    assertEquals(1, s.pop());
   }
 
   @Test
   void blocked() {
     var m = new Maze(new boolean[][] {{false, true, false}}, a, new Position(0, 2));
-    var t = Comparison.measure(m, new DfsSolver());
+    var t = Recording.capture(m).measurement();
     assertEquals(-1, t.edges());
     assertEquals(1, t.visited());
     assertFalse(t.result().found());
@@ -35,11 +40,10 @@ class CoreTest {
   @Test
   void single() {
     var m = new Backtracker().generate(1, 1, 1);
-    var c = Comparison.run(m, x -> new SolverResult(List.of(a), List.of(a)));
-    assertEquals(0, c.dfs().edges());
-    assertEquals(1, c.bfs().visited());
-    assertTrue(c.dfs().nanos() >= 0);
-    assertTrue(c.summary().contains("BFS"));
+    var c = Recording.capture(m).measurement();
+    assertEquals(0, c.edges());
+    assertEquals(1, c.visited());
+    assertTrue(c.nanos() >= 0);
   }
 
   @Test
@@ -71,11 +75,11 @@ class CoreTest {
           for (int i = 1; i < path.size(); i++)
             assertTrue(m.neighbors(path.get(i - 1)).contains(path.get(i)));
           var reachable = new HashSet<Position>();
-          var q = new ArrayDeque<Position>();
-          q.add(a);
+          var q = new LinkedStack<Position>();
+          q.push(a);
           while (!q.isEmpty()) {
-            var p = q.remove();
-            if (reachable.add(p)) q.addAll(m.neighbors(p));
+            var p = q.pop();
+            if (reachable.add(p)) m.neighbors(p).forEach(q::push);
           }
           for (int r = 0; r < y; r++)
             for (int c = 0; c < x; c++) {

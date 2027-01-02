@@ -6,9 +6,7 @@ import java.util.*;
 public record Step(Kind kind, Position cell) {
   public enum Kind {
     VISIT,
-    FRONTIER,
     BACKTRACK,
-    TRANSIT,
     RETURN,
     PATH
   }

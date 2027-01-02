@@ -2,17 +2,15 @@ package ir.maze.controller;
 
 import javafx.event.EventHandler;
 import ir.maze.algorithm.Step;
-import ir.maze.algorithm.TracedSolver;
 import ir.maze.game.MazeGame;
 import ir.maze.generator.Backtracker;
-import ir.maze.service.Comparison;
 import ir.maze.service.Recording;
 import ir.maze.storage.MazeJson;
 import ir.maze.view.*;
 
 import java.nio.file.Files;
 import java.util.Locale;
-import java.util.Optional;
+import java.nio.file.Path;
 import java.util.concurrent.ThreadLocalRandom;
 
 import javafx.concurrent.Task;
@@ -28,26 +26,14 @@ public final class MainController {
   @FXML private Canvas mazeCanvas, overlay;
   @FXML private Pane board, controls, settings;
   @FXML private TextField rows, cols, seed;
-  @FXML private Label statusLabel, notice, details, rate, visited, length, dfsStats, heapStats, bfsStats;
+  @FXML private Label statusLabel, notice, details, rate, visited, length, dfsStats;
   @FXML private ComboBox<String> recordings;
   @FXML private Slider speed;
   @FXML private Button playButton, pauseButton, stepButton, resetButton, exportButton;
 
-  private record Runs(long seed, Comparison.Runs searches) {
-    Recording dfs() { return searches.dfs(); }
-  }
+  private record Runs(long seed, Recording dfs, double speed) {}
 
-  private final Optional<TracedSolver> breadthFirst;
-
-  public MainController() {
-    this(Optional.empty());
-  }
-
-  /** M04 integration point for an FXMLLoader controller factory. */
-  public MainController(Optional<TracedSolver> breadthFirst) {
-    this.breadthFirst = java.util.Objects.requireNonNull(breadthFirst);
-  }
-
+  private int moves;
   private Runs runs;
   private Playback playback;
   private Replay replay;
@@ -58,29 +44,27 @@ public final class MainController {
   private boolean manualMode;
 
   // Keep one keyboard handler for registration and removal.
-private final EventHandler<KeyEvent> keyHandler = this::handleKeyPress;
+  private final EventHandler<KeyEvent> keyHandler = this::handleKeyPress;
 
   @FXML
   private void initialize() {
-    recordings.getItems().setAll("DFS", "Dijkstra", "Manual Play");
-    if (breadthFirst.isPresent()) recordings.getItems().add(1, "BFS");
-    bfsStats.setVisible(breadthFirst.isPresent());
-    bfsStats.setManaged(breadthFirst.isPresent());
+    recordings.getItems().setAll("DFS", "Manual Play");
+    board.setOnMousePressed(e -> board.requestFocus());
     recordings.getSelectionModel().selectFirst();
 
     board.widthProperty().addListener(o -> resize());
     board.heightProperty().addListener(o -> resize());
     speed.valueProperty().addListener(o -> updateRate());
 
-// Listen for keyboard input.
-board.sceneProperty().addListener((observable, oldScene, newScene) -> {
-  if (oldScene != null) {
-    oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, keyHandler);
-  }
-  if (newScene != null) {
-    newScene.addEventFilter(KeyEvent.KEY_PRESSED, keyHandler);
-  }
-});
+    // Listen for keyboard input.
+    board.sceneProperty().addListener((observable, oldScene, newScene) -> {
+      if (oldScene != null) {
+        oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, keyHandler);
+      }
+      if (newScene != null) {
+        newScene.addEventFilter(KeyEvent.KEY_PRESSED, keyHandler);
+      }
+    });
 
     generate();
   }
@@ -120,39 +104,36 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
       return;
     }
 
-    if (playback != null) playback.pause();
+    double rate = speed.getValue();
+    compute(() -> new Runs(s, Recording.capture(new Backtracker().generate(r, c, s)), rate));
+  }
 
+  private void compute(java.util.concurrent.Callable<Runs> operation) {
+    if (playback != null) playback.pause();
     busy(true);
     notice.setText("");
     statusLabel.setText("Computing…");
-
     var task = new Task<Runs>() {
-      @Override
-      protected Runs call() {
-        var maze = new Backtracker().generate(r, c, s);
-
-        return new Runs(s, Comparison.capture(maze, breadthFirst));
-      }
+      @Override protected Runs call() throws Exception { return operation.call(); }
     };
-
     task.setOnSucceeded(e -> {
       runs = task.getValue();
-
-      details.setText(r + " × " + c + "    /    Seed " + s);
-      dfsStats.setText(summary("DFS", runs.dfs()));
-      heapStats.setText(summary("Dijkstra", runs.searches().dijkstra()));
-      runs.searches().bfs().ifPresent(b -> bfsStats.setText(summary("BFS", b)));
-
+      var maze = runs.dfs().maze();
+      rows.setText(Integer.toString(maze.rows()));
+      cols.setText(Integer.toString(maze.cols()));
+      seed.setText(Long.toString(runs.seed()));
+      speed.setValue(runs.speed());
+      updateRate();
+      details.setText(maze.rows() + " × " + maze.cols() + "    /    Seed " + runs.seed());
+      dfsStats.setText(summary(runs.dfs()));
       busy(false);
       select();
     });
-
     task.setOnFailed(e -> {
       busy(false);
-      statusLabel.setText("Generation failed");
-      notice.setText("Could not build maze. Try a smaller size.");
+      if (runs == null) statusLabel.setText("Unavailable");
+      notice.setText("Check the maze file, dimensions and settings.");
     });
-
     Thread.startVirtualThread(task);
   }
 
@@ -160,25 +141,26 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     controls.setDisable(busy || runs == null);
     recordings.setDisable(busy || runs == null);
     settings.setDisable(busy);
+    board.setDisable(busy);
     exportButton.setDisable(busy || runs == null);
 
     if (!busy && runs != null) {
-      updateModeControls();
+      if (manualMode) renderManual();
+      else render();
     }
   }
 
-  private static String summary(String name, Recording run) {
+  private static String summary(Recording run) {
     var m = run.measurement();
 
     return String.format(
         Locale.ROOT,
         "%s    %.3f ms%n%d visited   ·   %s",
-        name,
+        "DFS",
         m.nanos() / 1_000_000.0,
         m.visited(),
         (m.result().found() ? m.edges() + " edges" : "No path")
-            + ("DFS".equals(name) ? " · " + run.count(Step.Kind.BACKTRACK) + " returns"
-                : " · " + run.count(Step.Kind.FRONTIER) + " offers")
+            + " · " + run.count(Step.Kind.BACKTRACK) + " returns"
     );
   }
 
@@ -191,11 +173,13 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
       playback.pause();
     }
 
+    notice.setText("");
     String selected = recordings.getSelectionModel().getSelectedItem();
 
     manualMode = "Manual Play".equals(selected);
 
     if (manualMode) {
+      moves = 0;
       game = new MazeGame(runs.dfs().maze());
       replay = null;
       playback = null;
@@ -210,7 +194,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
 
     game = null;
 
-    var run = runs.searches().select(selected);
+    var run = runs.dfs();
 
     replay = new Replay(run);
     trace = new TraceLayer(overlay, run.maze());
@@ -268,9 +252,8 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     if (replay.phase() == null) return "Starting";
 
     return switch (replay.phase()) {
-      case VISIT, FRONTIER -> "Exploring";
+      case VISIT -> "Exploring";
       case BACKTRACK -> "Backtracking";
-      case TRANSIT -> "Moving to next cell";
       case RETURN -> "Returning to start";
       case PATH -> "Tracing solution";
     };
@@ -315,7 +298,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     trace.drawPlayer(game.position());
 
     visited.setText("Manual Play");
-    length.setText("Moves");
+    length.setText("Moves  " + moves);
 
     statusLabel.setText(
         game.hasWon() ? "You won!" : "Manual Play"
@@ -335,9 +318,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     var focus = board.getScene().getFocusOwner();
 
     // Handle movement only when the game board has focus.
-  if (focus != board) {
-  return;
-  }
+    if (focus != board || board.isDisabled()) return;
 
     MazeGame.Direction direction = switch (event.getCode()) {
       case UP, W -> MazeGame.Direction.UP;
@@ -352,6 +333,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     event.consume();
 
     if (game.move(direction)) {
+      moves++;
       notice.setText("");
       renderManual();
     } else {
@@ -359,43 +341,62 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     }
   }
 
-  @FXML
-  private void export() {
-    if (playback != null) {
-      playback.pause();
+  private Path chooseFile(boolean saving) {
+    if (playback != null) playback.pause();
+    var dialog = new TextInputDialog();
+    dialog.initOwner(board.getScene().getWindow());
+    dialog.setTitle(saving ? "Export JSON" : "Import JSON");
+    dialog.setHeaderText("Enter a JSON file path or browse");
+    dialog.getEditor().setPrefColumnCount(36);
+    dialog.getEditor().setId("filePath");
+    var browse = new Button("Browse…");
+    browse.setOnAction(e -> {
+      var chooser = new FileChooser();
+      chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
+      if (saving) chooser.setInitialFileName("maze-" + runs.seed() + ".json");
+      var owner = browse.getScene().getWindow();
+      var file = saving ? chooser.showSaveDialog(owner) : chooser.showOpenDialog(owner);
+      if (file != null) dialog.getEditor().setText(file.getAbsolutePath());
+    });
+    dialog.getDialogPane().setGraphic(browse);
+    var value = dialog.showAndWait();
+    if (value.isEmpty() || value.get().isBlank()) return null;
+    try {
+      return Path.of(value.get().strip());
+    } catch (java.nio.file.InvalidPathException ex) {
+      notice.setText("Invalid file path.");
+      return null;
     }
+  }
 
-    var chooser = new FileChooser();
-    chooser.setTitle("Export current maze");
-    chooser.setInitialFileName("maze-" + runs.seed() + ".json");
+  @FXML private void importMaze() {
+    var path = chooseFile(false);
+    if (path == null) return;
+    compute(() -> {
+      var data = MazeJson.load(path);
+      return new Runs(data.seed(), Recording.capture(data.maze()), data.speed());
+    });
+  }
 
-    chooser.getExtensionFilters().add(
-        new FileChooser.ExtensionFilter("JSON", "*.json")
-    );
-
-    var file = chooser.showSaveDialog(board.getScene().getWindow());
-
-    if (file == null) return;
-
+  @FXML private void export() {
+    var path = chooseFile(true);
+    if (path == null) return;
+    boolean exists = Files.exists(path);
+    if (exists) {
+      var alert = new Alert(Alert.AlertType.CONFIRMATION, "Replace " + path + "?");
+      alert.initOwner(board.getScene().getWindow());
+      if (alert.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+    }
     var current = runs;
     double multiplier = speed.getValue();
-
     var task = new Task<Void>() {
-      @Override
-      protected Void call() throws Exception {
-        Files.writeString(
-            file.toPath(),
-            MazeJson.export(
-                current.dfs().maze(),
-                current.seed(),
-                multiplier
-            )
-        );
-
+      @Override protected Void call() throws Exception {
+        String data = MazeJson.export(current.dfs().maze(), current.seed(), multiplier);
+        if (exists) Files.writeString(path, data, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING);
+        else Files.writeString(path, data, java.nio.file.StandardOpenOption.CREATE_NEW);
         return null;
       }
     };
-
     busy(true);
 
     task.setOnSucceeded(e -> {
@@ -409,6 +410,10 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
     });
 
     Thread.startVirtualThread(task);
+  }
+
+  public void stop() {
+    if (playback != null) playback.reset();
   }
 
   @FXML
@@ -437,6 +442,7 @@ board.sceneProperty().addListener((observable, oldScene, newScene) -> {
   private void reset() {
     if (manualMode && game != null) {
       game.reset();
+      moves = 0;
       notice.setText("");
       renderManual();
       board.requestFocus();
