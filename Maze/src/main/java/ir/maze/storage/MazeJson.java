@@ -40,6 +40,23 @@ public final class MazeJson {
       .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
       .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
+  /** Publish only complete JSON. Never truncate a previously saved maze on write failure. */
+  public static void save(Path path, String data, boolean replace) throws IOException {
+    Path target = path.toAbsolutePath();
+    if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)
+        && (!replace || !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)))
+      throw new FileAlreadyExistsException(target.toString());
+    Path temp = Files.createTempFile(target.getParent(), ".maze-", ".tmp");
+    try {
+      Files.writeString(temp, data);
+      if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException();
+      if (replace) Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+      else Files.move(temp, target);
+    } finally {
+      Files.deleteIfExists(temp);
+    }
+  }
+
   public static Saved load(Path file) throws IOException {
     try (var stream = Files.newInputStream(file)) {
       byte[] data = stream.readNBytes(65537);
@@ -49,6 +66,8 @@ public final class MazeJson {
   }
 
   public static Saved parse(String text) throws IOException {
+    if (text == null || text.length() > 65536 || text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65536)
+      throw new IllegalArgumentException("Expected up to 64 KiB of JSON");
     JsonNode root = JSON.readTree(text);
     if (root == null || !root.isObject() || root.size() != 6
         || !root.path("version").isInt() || root.path("version").intValue() != 1

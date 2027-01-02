@@ -90,6 +90,16 @@ public final class VisualCheck {
                 var waiting=app.run.snapshot().waiting();
                 check(((Label)ui.tags.getChildren().get(2)).getText().equals(Playback.id(waiting.getFirst().id()))
                         && ui.queueNote.getText().startsWith(waiting.size()+" waiting"),"FIFO labels and length");
+                for (var target:java.util.List.of(ui.tags,ui.table)) {
+                    var click=new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                        1,1,1,1,javafx.scene.input.MouseButton.PRIMARY,2,false,false,false,false,
+                        false,false,false,false,false,false,null);
+                    target.fireEvent(click);
+                    var pane=dialog();
+                    check(target==ui.tags ? pane.getContent() instanceof TextArea : pane.getContent() instanceof ListView,
+                        "FIFO and history mouse dialog "+target.getId());
+                    ((Button)pane.lookupButton(ButtonType.CLOSE)).fire();
+                }
                 app.advance(2000);
                 if (!hidpi) shot("06-completed");
                 else capture("evidence/windows/high-dpi-completed",1344,756);
@@ -107,6 +117,26 @@ public final class VisualCheck {
                 ui.reset.fire();
                 check(!ui.start.isDisabled() && ui.fields[6].getText().equals("42"),"restore defaults");
                 settings("manual");
+                ui.fields[0].setText("2");
+                ui.script.setText("1:0:5\n2:0:5\n3:1:2\n4:5:3");
+                ui.start.fire();ui.pause.fire();
+                check(app.run.snapshot().active().size()==2,"R03 parallel dispatch");
+                ui.next.fire();
+                check(app.run.snapshot().waiting().getFirst().id()==3 &&
+                    app.run.snapshot().stats().busySeconds()==2,"R03 FIFO and elapsed service");
+                ui.next.fire();
+                check(app.run.snapshot().active().get(1).id()==3,"R03 queued car wins tie");
+                ui.resume.fire();app.advance(10);
+                var stats=app.run.snapshot().stats();
+                check(stats.completed()==4 && stats.totalWait()==4 && stats.busySeconds()==15 &&
+                    app.run.seconds()==8 && app.run.utilization()==.9375,"R03 totals");
+                ui.reset.fire();ui.script.clear();ui.start.fire();
+                check(app.run.mode()==Playback.Mode.COMPLETED && app.run.utilization()==0,"empty input");
+                ui.reset.fire();
+                for (String bad:new String[]{"1:0:1 2:0:2","1:0:1\n1:2:1"}) {
+                    ui.script.setText(bad);
+                    check(ui.start.isDisabled(),"manual input rejected");
+                }
                 ui.fields[0].setText("1");
                 ui.script.setText("42:10:4\n27:11:2");
                 ui.start.fire();ui.pause.fire();ui.next.fire();

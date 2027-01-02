@@ -40,6 +40,23 @@ class ImportTest {
     }
   }
 
+  @Test void publishingProtectsExistingData(@TempDir Path dir) throws IOException {
+    Path file = dir.resolve("maze.json");
+    MazeJson.save(file, valid, false);
+    assertThrows(FileAlreadyExistsException.class, () -> MazeJson.save(file, "bad", false));
+    assertEquals(valid, Files.readString(file));
+    MazeJson.save(file, valid.replace("42", "73"), true);
+    assertEquals(73, MazeJson.load(file).seed());
+    assertThrows(IOException.class, () -> MazeJson.save(dir, valid, true));
+    try (var files = Files.list(dir)) {
+      assertEquals(List.of(file), files.toList());
+    }
+  }
+
+  @Test void boundedDirectParsing() {
+    assertThrows(IllegalArgumentException.class, () -> MazeJson.parse(valid + " ".repeat(65536)));
+  }
+
   @Test void boundedFileRead(@TempDir Path dir) throws IOException {
     var file = dir.resolve("maze.json");
     Files.writeString(file, valid);

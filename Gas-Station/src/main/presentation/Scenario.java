@@ -71,10 +71,10 @@ public record Scenario(int pumps, List<Vehicle> cars) {
         var result = new ArrayList<Vehicle>();
         for (String line : text.lines().toList()) {
             if (line.isBlank()) continue;
-            var parts = line.strip().split("\\s*:\\s*", -1);
+            var parts = line.strip().split(":", 4);
             try {
                 if (parts.length != 3) throw new NumberFormatException();
-                result.add(new Vehicle(Integer.parseInt(parts[0]), Long.parseLong(parts[1]), Long.parseLong(parts[2])));
+                result.add(new Vehicle(Integer.parseInt(parts[0].strip()), Long.parseLong(parts[1].strip()), Long.parseLong(parts[2].strip())));
             } catch (NumberFormatException ex) {
                 throw new IllegalArgumentException("Use id:arrival:duration, one vehicle per line");
             }

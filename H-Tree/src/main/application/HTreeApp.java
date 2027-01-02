@@ -251,9 +251,10 @@ public final class HTreeApp extends Application {
         var shown=invalid?null:tree;
         String depth=shown==null?"—":Integer.toString(shown.depth());
         boolean pendingEdit=shown!=null && !shown.spec().equals(pending);
-        boolean zoomed=camera.zoom()!=1;
+        var displayed=scene().camera();
+        boolean zoomed=displayed.zoom()!=1;
         boolean busy=generating || animating;
-        String zoom=n(100*camera.zoom())+"%";
+        String zoom=n(100*displayed.zoom())+"%";
         ui.current.setText("CURRENT DEPTH: "+depth+(zoomed?"   (Zoom: "+zoom+")":""));
         ui.current.resizeRelocate(zoomed?879:978,28,zoomed?250:142,29);
         String badge,style="success";
@@ -275,8 +276,8 @@ public final class HTreeApp extends Application {
         ui.animated.setDisable(generating);
         ui.speed.setDisable(!ui.animated.isSelected());
         ui.speedTitle.setDisable(ui.speed.isDisabled());
-        ui.zoomText.setText(zoomed || !camera.center().equals(Camera.ORIGIN)?
-            "Zoom: "+zoom+"     Center: "+pair(camera.center()):"DRAWING & EXPORT");
+        ui.zoomText.setText(zoomed || !displayed.center().equals(Camera.ORIGIN)?
+            "Zoom: "+zoom+"     Center: "+pair(displayed.center()):"DRAWING & EXPORT");
         ui.in.setDisable(invalid || camera.zoom()>=Camera.MAX);
         ui.out.setDisable(invalid || camera.zoom()<=Camera.MIN);
         ui.tree.setDisable(invalid);
@@ -300,14 +301,15 @@ public final class HTreeApp extends Application {
     }
 
     private void footer() {
+        var displayed=scene().camera();
         var runtime=Runtime.getRuntime();
         var counts=frame==null?new Plot.Counts(0,0):frame.counts();
         String message=exporting?"Exporting…":notice;
         ui.footer.setText("JavaFX "+System.getProperty("javafx.version")+"   •   "+
             (message.isBlank()?ui.status.getText().replace("STATUS: ",""):message)+"   •   Canvas: "+
             (int)camera.width()+" × "+(int)camera.height()+" px   •   Visible: "+count(counts.visible())+
-            "   •   Rendered: "+count(counts.rendered())+"   •   Zoom: "+n(100*camera.zoom())+
-            "%   •   Center: "+pair(camera.center())+"   •   "+(options.dark()?"Dark":"Light")+
+            "   •   Rendered: "+count(counts.rendered())+"   •   Zoom: "+n(100*displayed.zoom())+
+            "%   •   Center: "+pair(displayed.center())+"   •   "+(options.dark()?"Dark":"Light")+
             "   •   Heap: "+(runtime.totalMemory()-runtime.freeMemory())/1048576+" MiB");
     }
 

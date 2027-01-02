@@ -128,7 +128,7 @@
             accessibleText="Random seed"/>
 
         <HBox spacing="8">
-          <Button text="Random Seed"
+          <Button fx:id="randomSeed" text="Random Seed"
               onAction="#randomSeed"
               HBox.hgrow="ALWAYS"
               maxWidth="Infinity"/>

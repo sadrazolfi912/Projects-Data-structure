@@ -91,14 +91,24 @@ public final class VisualCheck {
             shot("06-zoomed-350-percent");
             ui.reset.fire();
             check(app.camera.zoom()==1 && app.tree==original,"reset retains geometry");
+            ui.in.fire();
             ui.depth.setText("-1");ui.length.setText("-50");ui.draw.fire();
         });
         settle();
         fx(() -> {
             check(app.invalid && ui.errorCount.getText().equals("2 ERRORS") && ui.draw.isDisabled()
                 && ui.png.isDisabled() && app.tree==original,"invalid inputs blocked");
+            check(ui.footer.getText().contains("Zoom: 100%") && !ui.canvasTitle.getText().contains("ZOOMED"),
+                "invalid state uses displayed camera");
             shot("07-invalid-input");
+            ui.depth.setText("4");
+            for (String invalid:new String[]{"NaN", Double.toString(Double.MAX_VALUE)}) {
+                ui.length.setText(invalid);
+                check(ui.draw.isDisabled() && app.tree==original,"invalid length retains tree "+invalid);
+            }
             ui.depth.setText("4");ui.length.setText("400");
+            check(app.camera.zoom()>1,"valid input restores zoom");
+            ui.reset.fire();
             settings("dark");
         });
         settle();

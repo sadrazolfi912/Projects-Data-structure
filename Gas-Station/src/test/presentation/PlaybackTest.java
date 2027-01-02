@@ -13,6 +13,13 @@ class PlaybackTest {
     }
     private static Playback run(Scenario config) { return new Playback(config,e -> {}); }
 
+    @Test void manualSpacingIsBoundedAndEmptyPartsAreInvalid() {
+        assertNull(manual(1,"1:"+" ".repeat(32000)+"2"));
+        assertNull(manual(1,"1:2:"));
+        assertNull(manual(1,"1:2:3:4"));
+        assertEquals(manual(1,"1:2:3"),manual(1,"1  :  2\t: 3"));
+    }
+
     @Test void allInvalidGroupsAreCounted() {
         var invalid=Scenario.validate(List.of("0","-5","12","4","5","15","abc"),null);
         assertNull(invalid.scenario());

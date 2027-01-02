@@ -35,6 +35,7 @@ public final class MainController {
 
   private int moves;
   private Runs runs;
+  private Task<?> active;
   private Playback playback;
   private Replay replay;
   private TraceLayer trace;
@@ -117,6 +118,8 @@ public final class MainController {
       @Override protected Runs call() throws Exception { return operation.call(); }
     };
     task.setOnSucceeded(e -> {
+      if (active != task) return;
+      active = null;
       runs = task.getValue();
       var maze = runs.dfs().maze();
       rows.setText(Integer.toString(maze.rows()));
@@ -130,10 +133,13 @@ public final class MainController {
       select();
     });
     task.setOnFailed(e -> {
+      if (active != task) return;
+      active = null;
       busy(false);
       if (runs == null) statusLabel.setText("Unavailable");
       notice.setText("Check the maze file, dimensions and settings.");
     });
+    active = task;
     Thread.startVirtualThread(task);
   }
 
@@ -392,27 +398,33 @@ public final class MainController {
     var task = new Task<Void>() {
       @Override protected Void call() throws Exception {
         String data = MazeJson.export(current.dfs().maze(), current.seed(), multiplier);
-        if (exists) Files.writeString(path, data, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING);
-        else Files.writeString(path, data, java.nio.file.StandardOpenOption.CREATE_NEW);
+        MazeJson.save(path, data, exists);
         return null;
       }
     };
     busy(true);
 
     task.setOnSucceeded(e -> {
+      if (active != task) return;
+      active = null;
       busy(false);
       notice.setText("Saved maze with seed " + current.seed());
     });
 
     task.setOnFailed(e -> {
+      if (active != task) return;
+      active = null;
       busy(false);
       notice.setText("Could not save JSON. Choose a writable file.");
     });
 
+    active = task;
     Thread.startVirtualThread(task);
   }
 
   public void stop() {
+    if (active != null) active.cancel(true);
+    active = null;
     if (playback != null) playback.reset();
   }
 

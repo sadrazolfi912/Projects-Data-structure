@@ -1,14 +1,11 @@
+name: University Java CI
 
-name: Maze CI
-
-# Run CI when Maze files change.
+# Verify each independent Maven project, including changes to shared documentation.
 on:
   push:
     branches: [main, feature/sadra-tasks, feature/sadra-maze]
-    paths: ['Maze/**', '.github/workflows/maze-ci.yml']
 
   pull_request:
-    paths: ['Maze/**', '.github/workflows/maze-ci.yml']
 
   workflow_dispatch:
 
@@ -17,11 +14,15 @@ permissions:
 
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [Maze, Gas-Station, H-Tree]
     runs-on: ubuntu-latest
 
     defaults:
       run:
-        working-directory: Maze
+        working-directory: ${{ matrix.project }}
 
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +33,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: Maze/pom.xml
+          cache-dependency-path: ${{ matrix.project }}/pom.xml
 
       # Build the project and run tests.
-      - run: mvn --batch-mode verify
+      - run: mvn --batch-mode clean verify
