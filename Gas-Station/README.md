@@ -1,26 +1,24 @@
 # Gas-Station
 
-Queue-based fuel station simulation (provisional). Status: scaffold only.
+`StationApp` تعداد پمپ‌ها را از ۱ تا ۶۴ می‌گیرد. هر خط یک خودرو با قالب `id:arrival:duration` است. شناسهٔ صحیح مثبت باید یکتا باشد. زمان ورود نامنفی و مدت خدمت مثبت است. زمان با ثانیهٔ صحیح long از صفر اندازه‌گیری می‌شود. ورودی خالی بلافاصله پایان می‌یابد. سرریز ساعت، مجموع اشغال یا انتظار پیش از شروع رد می‌شود. بررسی ظرفیت عددی با مرتب‌سازی پایدار خودروها و پیگیری نزدیک‌ترین زمان آزاد شدن پمپ انجام می‌شود.
 
-## Scope
-If the assignment is a queue simulation: vehicles, FIFO queue, pumps, service times, deterministic event ordering and statistics. If the assignment is the circular gas-station algorithm, revise the design and tasks before coding.
+## ساخت و اجرا
 
-## Structure
-- `src/main`: provisional logical packages; adapt to chosen language.
-- `src/test`: independent tests.
-- `docs`: requirements, architecture and report templates.
-- `examples`, `screenshots`, `scripts`: independent project assets.
+برای اجرا به JDK 21 و Maven 3.9 یا جدیدتر و محیط گرافیکی نیاز دارید. در پوشهٔ همین پروژه فرمان‌های زیر را اجرا کنید. بار اول Maven کتابخانه‌های JavaFX و JUnit را دریافت می‌کند.
 
-## Build and run
-Not available yet. Confirm the assignment and choose the technology with the team, then add a project-local build configuration and exact commands. No dependency on Maze or the other project.
+~~~shell
+mvn clean verify
+mvn javafx:run
+~~~
 
-## Tasks
-See [team task board](../TASKS.md). No source implementation, test results or screenshots are claimed.
+فرمان اول آزمون‌ها را اجرا می‌کند. برای اجرای فقط آزمون‌های JUnit از `mvn test` استفاده کنید.
 
-## Equal team contribution
+نقطهٔ ورود `application.StationApp` است. [راهنمای فنی، تحلیل هزینه و دمو](docs/PROJECT_REPORT_FA.md) و [تقسیم کار](../TASKS.md) را ببینید. تغییرات R03 را حساب sardardev0001 با کمک هوش مصنوعی انجام داده است. صورت رسمی استاد در دسترس نبود.
 
-- Alireza: vehicle/event contract, FIFO queue, event scheduler and queue display.
-- Sadra: pump model, fueling logic, dispatcher and pump/statistics display.
-- Both: tests, bug fixes, documentation and review.
+## تصاویر اجرا
 
-See [TASKS.md](../TASKS.md) for individual acceptance criteria and dependencies.
+![gas-queue](screenshots/gas-queue.png)
+
+![gas-tie](screenshots/gas-tie.png)
+
+![gas-complete](screenshots/gas-complete.png)

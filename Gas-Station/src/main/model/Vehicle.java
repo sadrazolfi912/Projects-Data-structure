@@ -11,6 +11,9 @@ public record Vehicle(int id, long arrivalTime, long serviceDuration) {
         if (arrivalTime < 0) {
             throw new IllegalArgumentException("Arrival time cannot be negative.");
         }
+        if (serviceDuration > Long.MAX_VALUE - arrivalTime) {
+            throw new IllegalArgumentException("No representable completion time.");
+        }
         if (serviceDuration <= 0) {
             throw new IllegalArgumentException("Service duration must be positive.");
         }

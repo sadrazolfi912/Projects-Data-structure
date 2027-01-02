@@ -1,9 +1,5 @@
 # Architecture
 
-TODO: choose language and build tooling; define the domain and algorithm independently of presentation. Document boundaries and test strategy.
-
-# Architecture
-
 ## Model Layer
 
 - `Vehicle`: Represents an immutable vehicle with an ID, arrival time, and service duration.
@@ -28,3 +24,6 @@ TODO: choose language and build tooling; define the domain and algorithm indepen
 
 - `PumpDisplay`: Displays pump IDs, availability, current vehicle IDs, and service completion times.
 - `StatisticsDisplay`: Displays completed vehicles, total waiting time, average waiting time, and total pump busy time.
+
+
+StationApp runs Station with the manual queue, Scheduler and Dispatcher. Pump snapshots are already ordered. See [production behavior and costs](PROJECT_REPORT_FA.md).

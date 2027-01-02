@@ -1,9 +1,5 @@
 # Algorithms
 
-TODO: document actual design, assumptions, tests and evidence after implementation.
-
-# Algorithms
-
 ## FIFO Vehicle Assignment
 
 The dispatcher processes pumps in ascending ID order.
@@ -31,7 +27,7 @@ If no vehicles have completed service, the average waiting time is zero.
 - Queue dequeue: O(1)
 - Queue peek: O(1)
 - Queue snapshot: O(n)
-- Dispatcher assignment: O(p + k), excluding pump sorting during construction
+- Dispatcher assignment: O(p + n + k), excluding pump sorting during construction
 - Pump display: O(p log p)
 - Statistics display: O(1)
 
@@ -39,3 +35,6 @@ Where:
 - p = number of pumps
 - k = number of vehicles assigned
 - n = number of vehicles in the queue
+
+
+StationApp runs Station with the manual queue, Scheduler and Dispatcher. Pump snapshots are already ordered. See [production behavior and costs](PROJECT_REPORT_FA.md).

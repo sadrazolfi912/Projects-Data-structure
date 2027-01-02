@@ -21,6 +21,14 @@ public record Event(long time, Type type, Vehicle vehicle, Integer pumpId) {
             throw new IllegalArgumentException("Event vehicle is required.");
         }
 
+        if (type == Type.ARRIVAL && time != vehicle.arrivalTime()) {
+            throw new IllegalArgumentException("Arrival must match the vehicle timestamp.");
+        }
+        // Subtract only after checking time >= arrival. The difference cannot overflow.
+        if (type == Type.SERVICE_END && (time < vehicle.arrivalTime()
+                || time - vehicle.arrivalTime() < vehicle.serviceDuration())) {
+            throw new IllegalArgumentException("Service completion is too early.");
+        }
         if (type == Type.ARRIVAL && pumpId != null) {
             throw new IllegalArgumentException("Arrival events cannot have a pump ID.");
         }
