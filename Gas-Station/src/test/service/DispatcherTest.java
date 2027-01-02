@@ -1,4 +1,3 @@
-
 package service;
 
 import datastructure.VehicleQueue;
@@ -187,5 +186,20 @@ class DispatcherTest {
 
         assertEquals(1, queue.size());
         assertFalse(pump.isBusy());
+    }
+
+    @Test void invalidSecondAssignmentLeavesBothPumpsIdle() {
+        for (Vehicle second : List.of(new Vehicle(2, 6, 1), new Vehicle(2, 0, Long.MAX_VALUE))) {
+            var dispatcher = new Dispatcher(List.of(new FuelPump(1), new FuelPump(2)));
+            var queue = new VehicleQueue();
+            queue.enqueue(new Vehicle(1, 0, 2));
+            queue.enqueue(second);
+            var before = queue.snapshot();
+            Class<? extends RuntimeException> error = second.arrivalTime() > 5 ? IllegalArgumentException.class : ArithmeticException.class;
+            assertThrows(error,
+                    () -> dispatcher.dispatch(queue, 5));
+            assertEquals(before, queue.snapshot());
+            assertFalse(dispatcher.pumps().stream().anyMatch(model.Pump::isBusy));
+        }
     }
 }

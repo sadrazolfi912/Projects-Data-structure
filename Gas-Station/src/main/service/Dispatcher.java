@@ -1,4 +1,3 @@
-
 package service;
 
 import datastructure.VehicleQueue;
@@ -45,6 +44,14 @@ public class Dispatcher {
         }
         if (now < 0) {
             throw new IllegalArgumentException("Current time cannot be negative.");
+        }
+
+        // Validate the entire affected prefix before mutating any FuelPump or queue node.
+        if (queue.isEmpty()) return List.of();
+        var candidates = queue.snapshot().iterator();
+        for (Pump pump : pumps) {
+            if (!candidates.hasNext()) break;
+            if (!pump.isBusy()) Event.end(candidates.next(), pump.id(), now);
         }
 
         List<Event> completionEvents = new ArrayList<>();
