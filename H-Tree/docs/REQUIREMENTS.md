@@ -32,7 +32,7 @@ The child length is calculated as:
 
 ## Input Validation
 
-- Depth must be a positive integer.
+- R05 accepts integer depths 0–10 and initial lengths 50–800 world pixels. Zero is the empty base case. The legacy list API still limits nonempty trees to 1–7.
 - Length must be positive and finite.
 - Maximum depth must prevent excessive resource usage.
 

@@ -22,3 +22,8 @@ When depth reaches zero, the function stops.
 | 5 | 341 |
 | 6 | 1365 |
 | 7 | 5461 |
+| 8 | 21845 |
+| 9 | 87381 |
+| 10 | 349525 |
+
+The depth-zero result is empty. Generation visits each nonempty H before its children, with signs (−,−), (−,+), (+,−), (+,+). At remaining depth one the generator omits empty child calls. The optional animation reveals generated levels in breadth-first order, preserving the visit order within each level.

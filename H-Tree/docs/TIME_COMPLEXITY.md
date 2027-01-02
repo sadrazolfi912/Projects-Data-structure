@@ -26,4 +26,4 @@ Total auxiliary and output space: O(4^n).
 
 ## Geometry and rendering
 
-The recursion has T(d)=4T(d−1)+Θ(1), with (4^d−1)/3 shapes and S=4^d−1 strokes. Segment creation, fitting and one Canvas redraw each cost Θ(S) time. Retained model and temporary projection each occupy Θ(S) space, in addition to the O(d) call stack and the canvas pixel buffer. Resizing reprojects existing lines without regenerating the tree. The SVG export takes linear time and output space for bounded numeric strings.
+The recursion has T(d)=4T(d−1)+Θ(1), with (4^d−1)/3 shapes and S=4^d−1 strokes. Segment creation, fitting and one Canvas redraw each cost Θ(S) time. The legacy projection list uses Θ(S) temporary space. R05 retains Θ(S) geometry as center pairs and one length per level. Its streaming projection needs bounded additional storage for paths and labels plus the pixel buffer. The recursive stack uses O(d). Resizing reprojects existing lines without regenerating the tree. The SVG export takes linear time and output space for bounded numeric strings.
