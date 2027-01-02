@@ -1,24 +1,39 @@
 # پروژه‌های ساختمان داده
 
-برای اجرای سه برنامهٔ این تحویل، [نسخهٔ یکپارچه](https://github.com/sadrazolfi912/Projects-Data-structure/tree/integration/r03-university) را بگیرید. شاخه‌های هر پروژه و مستندات جداگانه برای بازبینی ارائه شده‌اند.
+این نسخه سه برنامهٔ مستقل JavaFX دارد. هر برنامه را جداگانه از پوشهٔ خودش اجرا کنید. سایر تمرین‌های همکاران در پوشه‌های اصلی خود باقی مانده‌اند.
 
-| برنامه | کاربرد | کد آزموده‌شده | بازبینی |
-|---|---|---|---|
-| Maze | حل هزارتو با DFS و بازی دستی | [راهنما و اجرا](https://github.com/sadrazolfi912/Projects-Data-structure/tree/302eaf5f97b06b7a99363d96820d379debb1c4fe/Maze) | [#15](https://github.com/sadrazolfi912/Projects-Data-structure/pull/15) |
-| H-Tree | هندسهٔ بازگشتی و رسم | [راهنما و اجرا](https://github.com/sadrazolfi912/Projects-Data-structure/tree/f731baeddb44fa7239b00b5da80b18c5aa38ae93/H-Tree) | [#14](https://github.com/sadrazolfi912/Projects-Data-structure/pull/14) |
-| Gas-Station | صف چندپمپی و آمار | [راهنما و اجرا](https://github.com/sadrazolfi912/Projects-Data-structure/tree/cf38d4558f763ed07b3fbaed73cf05e8f6570ab3/Gas-Station) | [#13](https://github.com/sadrazolfi912/Projects-Data-structure/pull/13) |
+| برنامه | ایدهٔ اصلی | شروع سریع |
+|---|---|---|
+| [Maze](Maze/README.md) | تولید و حل عمقی با پشتهٔ پیوندی | بذر ۴۲ و ابعاد ۱۵×۲۷ را با Play اجرا کنید. مسیر ۶۴ یال دارد. |
+| [H-Tree](H-Tree/README.md) | بازگشت چهارشاخه و هندسهٔ دکارتی | با عمق ۴ و طول ۴۰۰، Generate را بزنید. ۸۵ شکل و ۲۵۵ خط دیده می‌شود. |
+| [Gas Station](Gas-Station/README.md) | صف FIFO و تقویم رخداد | Start را بزنید. با Pause و Step یک ثانیه جلو بروید. |
 
-در هر یک از پوشه‌های Maze، H-Tree و Gas-Station جداگانه کار کنید. برای اجرا به JDK 21 و Maven 3.9 یا جدیدتر و محیط گرافیکی نیاز دارید. در پوشهٔ همین پروژه فرمان‌های زیر را اجرا کنید. بار اول Maven کتابخانه‌های JavaFX و JUnit را دریافت می‌کند.
+## نصب و اجرا
 
-~~~shell
+JDK 21 و Maven 3.9 یا جدیدتر را نصب کنید. در همان پایانه با java -version و mvn -version مطمئن شوید Maven از JDK 21 استفاده می‌کند. نخستین ساخت به دسترسی Maven Central نیاز دارد. JavaFX 21.0.13 از طریق Maven دریافت می‌شود. نیازی به نصب جداگانهٔ JavaFX نیست. رابط‌ها به محیط گرافیکی نیاز دارند.
+
+در ریشهٔ مخزن، برای نمونهٔ Maze فرمان‌های زیر را اجرا کنید. برای هر برنامهٔ دیگر نام پوشه را با H-Tree یا Gas-Station جایگزین کنید.
+
+~~~powershell
+cd Maze
 mvn clean verify
 mvn javafx:run
 ~~~
 
-فرمان اول آزمون‌ها را اجرا می‌کند. برای اجرای فقط آزمون‌های JUnit از `mvn test` استفاده کنید.
+برای اجرای فقط آزمون‌ها از mvn test استفاده کنید. بعد از دریافت تمام وابستگی‌ها و افزونه‌ها گزینهٔ -o اجرای آفلاین را فعال می‌کند. فایل JAR در target ساخته می‌شود و به کتابخانه‌های JavaFX وابسته است. هر پوشه pom.xml، کد src/main، آزمون‌های src/test، راهنما، ابزار بازآزمایی و تصویرهای اجرای خود را دارد.
 
-[تقسیم کار](TASKS.md) · [قراردادها](docs/R03/CONTRACTS.md) · [شواهد](docs/R03/VERIFY.md) · [یادداشت ارائه](docs/R03/PRESENTATION-FA.md) · [پرسش‌ها](docs/R03/QUESTIONS-FA.md)
+## بازآزمایی در ویندوز
 
-گزارش‌های قبلی و بردهای پوشهٔ docs خارج از R03 سوابق تاریخی هستند. حساب sardardev0001 تغییرات تکمیلی این مرحله را با کمک هوش مصنوعی انجام داده است. مالکیت اولیه در TASKS محفوظ است.
+در PowerShell از ریشهٔ مخزن ابتدا هر سه پروژه را بسازید. سپس [اسکریپت رومیزی](docs/desktop.ps1) برنامه‌ها را از JAR اجرا می‌کند و تصاویر و خروجی‌های موقت را در target هر برنامه نگه می‌دارد. پنجره‌ها هنگام آزمون خودکار باز و بسته می‌شوند. اگر مسیر مخزن محلی Maven را تغییر داده‌اید، همان مسیر را به گزینهٔ -Repository بدهید.
 
-صورت رسمی استاد در فایل‌ها و مخزن بررسی‌شده پیدا نشد. تفسیر پروژه‌ها بر اساس درخواست R03، جدول TASKS و نیازمندی‌های تیم است. تصمیم DFS درخواست مالک است. تأیید مشترک دامنه و قرارداد Issue #1، پذیرش دانشگاهی و تصمیم ادغام در main جداگانه باقی می‌مانند.
+~~~powershell
+foreach ($project in 'Maze','H-Tree','Gas-Station') {
+    mvn -f "$project/pom.xml" clean verify
+    if ($LASTEXITCODE) { throw $project }
+}
+./docs/desktop.ps1
+~~~
+
+[مسئولیت‌ها](TASKS.md) · [راهنمای مشارکت](CONTRIBUTING.md) · [سؤال‌های ارائه](docs/QUESTIONS-FA.md) · [تاریخچهٔ تحویل پیش از R06](https://github.com/sadrazolfi912/Projects-Data-structure/tree/fa6e3ce7386dbdffaef76bcc7486bc5b87f86faf/docs)
+
+تغییرات تکمیلی R06 با حساب sardardev0001 و کمک هوش مصنوعی انجام شدند. مسئول اولیهٔ وظیفه و نویسندهٔ کامیت جداگانه ثبت می‌شوند. پذیرش دانشگاهی نیازمند ارزیابی مستقل است.

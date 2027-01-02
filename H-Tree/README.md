@@ -1,4 +1,4 @@
-# H-Tree Visualizer · R05
+# H-Tree Visualizer
 
 برنامهٔ JavaFX برای دیدن بازگشت، مختصات و تعداد پاره‌خط‌های درخت H. در پوشهٔ H-Tree با JDK 21 و Maven 3.9 یا جدیدتر اجرا کنید.
 
@@ -19,4 +19,4 @@ mvn javafx:run
 
 ![تم تیره](screenshots/r05/08-depth-04-dark.png)
 
-[نسخهٔ پیشین](screenshots/tree-4.png) در تاریخچه محفوظ است. پیاده‌سازی R05 با حساب sardardev0001 و کمک هوش مصنوعی انجام شد.
+پیاده‌سازی R05 با حساب sardardev0001 و کمک هوش مصنوعی انجام شد.

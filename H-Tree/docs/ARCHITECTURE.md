@@ -1,6 +1,6 @@
 # H-Tree R05
 
-Java 21, Maven, JavaFX 21.0.6 and JUnit 5.12.2.
+Java 21, Maven, JavaFX 21.0.13 and JUnit 5.12.2.
 
 * The R03 Drawing, HTreeController and object-list HTreeGenerator API remain available. The list adapter uses the same recursive visitor as the larger R05 viewer. Geometry validates finite, distinct endpoints and supplies child centers.
 * Parameters validates the interactive range. Fractal packs double center pairs into arrays indexed by generation. Counts are verified against the recurrence before publishing. The generator runs on a cancellable worker.
