@@ -13,15 +13,6 @@ public final class Drawing {
 
     public void generate(double x, double y, double length, int depth, Consumer<List<Segment>> target) {
         if (target == null) throw new IllegalArgumentException("Missing drawing target");
-        InputValidator.validateLength(length);
-        var center = new Point(x, y);
-        // An empty drawing is valid. User parameters still require positive depth.
-        if (depth == 0) {
-            target.accept(List.of());
-            return;
-        }
-        InputValidator.validateDepth(depth);
-        new Geometry(center, length);
         controller.render(x, y, length, depth, shapes -> target.accept(segments(shapes)));
     }
 

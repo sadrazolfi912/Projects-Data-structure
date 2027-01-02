@@ -1,40 +1,26 @@
 package algorithm;
 
+import geometry.Geometry;
+import geometry.Point;
 import model.InputValidator;
 import java.util.ArrayList;
 import java.util.List;
 
-// Generate H-Tree shapes using recursion.
-public class HTreeGenerator {
-
-    // Generate all H shapes for the given input.
+public final class HTreeGenerator {
     public List<HShape> generate(double x, double y, double length, int depth) {
         InputValidator.validateLength(length);
+        var center = new Point(x, y);
+        if (depth == 0) return List.of();
         InputValidator.validateDepth(depth);
-
-        List<HShape> shapes = new ArrayList<>();
-        generateRecursive(x, y, length, depth, shapes);
-        return shapes;
+        var result = new ArrayList<HShape>();
+        generateRecursive(new Geometry(center, length), depth, result);
+        return List.copyOf(result);
     }
 
-    // Generate the current H and its four children.
-    private void generateRecursive(
-            double x, double y, double length,
-            int depth, List<HShape> shapes) {
-
-        if (depth == 0) {
-            return;
+    private void generateRecursive(Geometry h, int depth, List<HShape> shapes) {
+        shapes.add(new HShape(h.center().x(), h.center().y(), h.side(), depth));
+        if (depth > 1) {
+            for (var child : h.children()) generateRecursive(child, depth - 1, shapes);
         }
-
-        shapes.add(new HShape(x, y, length, depth));
-
-        double offset = length / 2.0;
-        double childLength = length / Math.sqrt(2.0);
-
-        // Generate the four child H shapes.
-        generateRecursive(x - offset, y - offset, childLength, depth - 1, shapes);
-        generateRecursive(x - offset, y + offset, childLength, depth - 1, shapes);
-        generateRecursive(x + offset, y - offset, childLength, depth - 1, shapes);
-        generateRecursive(x + offset, y + offset, childLength, depth - 1, shapes);
     }
 }
