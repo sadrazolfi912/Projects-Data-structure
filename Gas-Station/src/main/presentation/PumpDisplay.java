@@ -1,4 +1,3 @@
-
 package presentation;
 
 import model.Event;
@@ -25,15 +24,20 @@ public class PumpDisplay {
 
         sortedPumps.sort(Comparator.comparingInt(Pump::id));
 
+        return renderStates(sortedPumps.stream().map(p ->
+                new simulation.Station.PumpState(p.id(), p.pendingEnd())).toList());
+    }
+
+    public String renderStates(List<simulation.Station.PumpState> pumps) {
         StringBuilder output = new StringBuilder();
         output.append("Pump Status\n");
         output.append("-----------\n");
 
-        for (Pump pump : sortedPumps) {
+        for (var pump : pumps) {
             output.append("Pump ").append(pump.id()).append(": ");
 
-            if (pump.isBusy()) {
-                Event end = pump.pendingEnd().orElseThrow();
+            if (pump.end().isPresent()) {
+                Event end = pump.end().orElseThrow();
 
                 output.append("BUSY")
                         .append(" | Vehicle: ").append(end.vehicle().id())
