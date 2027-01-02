@@ -1,2 +1,2 @@
-/** Custom stack, queue, and optional heap implementations belong here. */
+/** Linked stack shared by DFS and maze generation. */
 package ir.maze.datastructure;

@@ -2,6 +2,10 @@ package ir.maze.storage;
 
 import ir.maze.model.*;
 import java.util.*;
+import java.io.IOException;
+import java.nio.file.*;
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.core.JsonParser;
 
 public final class MazeJson {
   private static String pair(Position p) {
@@ -9,7 +13,8 @@ public final class MazeJson {
   }
 
   public static String export(Maze m, long seed, double speed) {
-    if (!Double.isFinite(speed) || speed <= 0) throw new IllegalArgumentException();
+    if (m.rows() > 61 || m.cols() > 61 || !(speed >= 0.25 && speed <= 8))
+      throw new IllegalArgumentException("Outside supported maze dimensions or playback speed");
     var rows = new StringJoiner(",", "[", "]");
     for (int y = 0; y < m.rows(); y++) {
       var line = new StringBuilder("\"");
@@ -27,5 +32,48 @@ public final class MazeJson {
         + "\",\"speed\":"
         + speed
         + "}";
+  }
+
+  public record Saved(Maze maze, long seed, double speed) {}
+
+  private static final ObjectMapper JSON = new ObjectMapper()
+      .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+      .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+
+  public static Saved load(Path file) throws IOException {
+    try (var stream = Files.newInputStream(file)) {
+      byte[] data = stream.readNBytes(65537);
+      if (data.length > 65536) throw new IllegalArgumentException("File exceeds 64 KiB");
+      return parse(new String(data, java.nio.charset.StandardCharsets.UTF_8));
+    }
+  }
+
+  public static Saved parse(String text) throws IOException {
+    JsonNode root = JSON.readTree(text);
+    if (root == null || !root.isObject() || root.size() != 6
+        || !root.path("version").isInt() || root.path("version").intValue() != 1
+        || !root.path("seed").isTextual() || !root.path("speed").isNumber())
+      throw new IllegalArgumentException("Expected version 1 maze settings");
+    long seed = Long.parseLong(root.get("seed").textValue());
+    double speed = root.get("speed").doubleValue();
+    if (!(speed >= 0.25 && speed <= 8)) throw new IllegalArgumentException("Speed out of range");
+    var rows = root.path("walls");
+    if (!rows.isArray() || rows.isEmpty() || rows.size() > 61)
+      throw new IllegalArgumentException("Invalid rows");
+    boolean[][] walls = new boolean[rows.size()][];
+    for (int i = 0; i < walls.length; i++) {
+      var line = rows.get(i).textValue();
+      if (line == null || !line.matches("[01]{1,61}"))
+        throw new IllegalArgumentException("Invalid walls");
+      walls[i] = new boolean[line.length()];
+      for (int c = 0; c < line.length(); c++) walls[i][c] = line.charAt(c) == '1';
+    }
+    return new Saved(new Maze(walls, position(root.path("start")), position(root.path("goal"))), seed, speed);
+  }
+
+  private static Position position(JsonNode pair) {
+    if (!pair.isArray() || pair.size() != 2 || !pair.get(0).isInt() || !pair.get(1).isInt())
+      throw new IllegalArgumentException("Expected [row, column]");
+    return new Position(pair.get(0).intValue(), pair.get(1).intValue());
   }
 }

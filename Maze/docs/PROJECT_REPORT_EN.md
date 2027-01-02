@@ -1,3 +1,5 @@
+> سند تاریخی پیش از R03. برای دامنه و کد فعلی [تصمیم](REQUIREMENTS.md) و [گزارش فنی](PROJECT_REPORT_FA.md) را بخوانید.
+
 # Maze – Final Testing and Validation Report
 
 ## 1. Introduction

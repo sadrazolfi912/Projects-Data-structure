@@ -1,3 +1,5 @@
+> سند تاریخی پیش از R03. برای دامنه و کد فعلی [تصمیم](REQUIREMENTS.md) و [گزارش فنی](PROJECT_REPORT_FA.md) را بخوانید.
+
 # Solver contracts
 
 - Positions use zero-based row/column coordinates. Four orthogonal neighbors only; no wall crossing.
