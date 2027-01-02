@@ -1,3 +1,7 @@
-# Maze requirements — proposed
+# تصمیم دامنهٔ Maze در R03
 
-Confirm the instructor's exact assignment before expanding scope. Base: rectangular grid, start/goal, custom stack and queue, DFS/BFS, seeded generation, JavaFX display/manual movement and solver visualization, tests and complexity analysis. M13–M16 are agreed optional scope. Dijkstra accepts a cell-entry cost function on top of the four-neighbor grid. The current UI uses unit costs. See [the user guide](USER-GUIDE-FA.md).
+طبق دستور مالک پروژه، DFS تنها حل‌کننده است. M04 شامل صف ویژهٔ Maze و BFS، بخش MinHeap و Dijkstra در M13 و A* در M14 با وضعیت REMOVED_FROM_SCOPE ثبت می‌شوند. مقایسهٔ چند الگوریتم از M06، M08، M09، M10، M11 و M12 کنار می‌رود. در M09 آمار DFS جای آن را می‌گیرد. صف و زمان‌بند ایستگاه مستقل‌اند.
+
+تولید با بذر، کنترل دستی، ضبط و بازپخش، نمایش آمار و ذخیره و بازیابی JSON نسخهٔ ۱ در دامنه باقی می‌مانند. منبع تصمیم، درخواست R03 است. سند استاد در ورودی‌ها موجود نبود. پذیرش درسی نیازمند بررسی جداگانه است.
+
+پیاده‌سازی‌ها و آزمون‌های قدیمی در تاریخچهٔ Git در 8be6907 و نسخهٔ پشتیبان محفوظ‌اند. آزمون‌های اختصاصی وزن، هیپ، تزریق حل‌کنندهٔ دوم و مقایسه کنار رفتند. آزمون‌های مشترک مسیر، ثبت، چرخه و آمار برای DFS اجرا می‌شوند.

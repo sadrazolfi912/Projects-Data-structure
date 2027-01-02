@@ -1,3 +1,5 @@
+> سند تاریخی پیش از R03. برای دامنه و کد فعلی [تصمیم](REQUIREMENTS.md) و [گزارش فنی](PROJECT_REPORT_FA.md) را بخوانید.
+
 # Comparison and playback contract
 
 Comparison.capture shares one immutable Maze between DFS, optional traced BFS and unit-entry-cost Dijkstra. Recording.capture measures solve plus event collection with System.nanoTime. Validation, presentation-only return steps, animation, rendering and generation are outside that duration. Warm-up and solver order affect individual timings.
