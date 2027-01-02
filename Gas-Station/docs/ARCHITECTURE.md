@@ -27,8 +27,3 @@
 
 
 StationApp runs Station with the manual queue, Scheduler and Dispatcher. Pump snapshots are already ordered. See [production behavior and costs](PROJECT_REPORT_FA.md).
-
-
-### R04 desktop
-
-`Scenario` validates generated or manual inputs. `Playback` consumes complete batches from Station, tracks fractional time and records audit entries separately. `Traffic` projects each vehicle onto a route. `StationView` draws a static road canvas and a dynamic canvas through `Art`. `Dashboard` owns the controls and `StationApp` drives a single JavaFX timer. The older text presenters remain available for the R03 contracts. See [R04](R04.md).
