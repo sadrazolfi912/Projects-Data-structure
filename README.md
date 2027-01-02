@@ -6,7 +6,7 @@ University coursework: three independent projects in a single repository. Each p
 | --- | --- | --- | --- |
 | [Maze](Maze/README.md) | Java / JavaFX, graph traversal and pathfinding | Both teammates | DFS, Dijkstra and manual play, BFS pending |
 | [H-Tree](H-Tree/README.md) | Recursive H-tree | Both teammates | Generator on main, renderer in review |
-| [Gas Station](Gas-Station/README.md) | Queue-based simulation (provisional interpretation) | Both teammates | PR #6 and dependent work under review |
+| [Gas Station](Gas-Station/README.md) | Queue-based simulation (provisional interpretation) | Both teammates | Pump and dispatcher on main, scheduler and queue under review |
 
 ## Start here
 

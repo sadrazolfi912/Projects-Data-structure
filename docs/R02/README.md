@@ -4,7 +4,7 @@ These are three independently tested review revisions. This documentation branch
 
 | Review branch | Tested source | JUnit | Remaining acceptance |
 |---|---|---:|---|
-| feature/alireza-gas-station-complete | [Gas-Station](https://github.com/sadrazolfi912/Projects-Data-structure/tree/15eb023316e2e20697b233a8eec0ebcfc32907fb/Gas-Station) | 44 | Depends on [#6](https://github.com/sadrazolfi912/Projects-Data-structure/pull/6), #1 sign-off and G06/G08 |
+| feature/alireza-gas-station-complete | [Gas-Station](https://github.com/sadrazolfi912/Projects-Data-structure/tree/15eb023316e2e20697b233a8eec0ebcfc32907fb/Gas-Station) | 44 | Based on merged [#6](https://github.com/sadrazolfi912/Projects-Data-structure/pull/6). Pending #1 sign-off and G06/G08 |
 | feature/alireza-h-tree-complete | [H-Tree](https://github.com/sadrazolfi912/Projects-Data-structure/tree/50b64f98ae8d61ed5f2350abd8f6286ec04e6f2c/H-Tree) | 19 | H02/H03 numeric contract and H06 final controls |
 | feature/alireza-maze-complete-r02 | [Maze](https://github.com/sadrazolfi912/Projects-Data-structure/tree/8be6907910653ae1f185cb19bc27795bbaa99dea/Maze) | 30 | M04 traced BFS and team UI integration |
 
