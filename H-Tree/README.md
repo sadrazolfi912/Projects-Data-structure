@@ -1,4 +1,4 @@
-# H-Tree
+# H-Tree Visualizer · R05
 
 `HTreeApp` از `Drawing` و `HTreeController` برای فراخوانی `HTreeGenerator` استفاده می‌کند. در هر H با مرکز (x,y) و طول L، خط افقی از x−L/2 تا x+L/2 روی y است. دو خط عمودی در دو سر آن بین y−L/2 و y+L/2 رسم می‌شوند. محور y به پایین افزایش می‌یابد. Point، Segment و HShape تغییرناپذیرند.
 

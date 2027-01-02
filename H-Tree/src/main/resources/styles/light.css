@@ -1,0 +1,7 @@
+.root {
+    -workspace:#f8f9fb; -panel:#ffffff; -soft:#f8f9fb; -section:#f1f4f7; -field:white;
+    -ink:#101a28; -muted:#465769; -navy:linear-gradient(to right,#193d62,#22649d);
+    -line:#cbd1d9; -edge:#bcc6d2; -shadow:rgba(22,39,58,.15);
+    -main:#2165a0; -knob:#2467a2; -pale:#d3e2f1; -track:#dbe0e6; -toggle:#bfc9d5; -ball:white;
+    -hover:#e6eff9; -error:#ab2728; -rose:#fde4e4; -amber:#ffefd6; -caution:#8c440d;
+}

@@ -5,6 +5,8 @@ import geometry.Point;
 import model.InputValidator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CancellationException;
+import java.util.function.BiConsumer;
 
 public final class HTreeGenerator {
     public List<HShape> generate(double x, double y, double length, int depth) {
