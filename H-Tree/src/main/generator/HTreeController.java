@@ -2,7 +2,6 @@ package generator;
 
 import algorithm.HTreeGenerator;
 import algorithm.HShape;
-import model.InputValidator;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -28,9 +27,6 @@ public class HTreeController {
         if (renderer == null) {
             throw new IllegalArgumentException("Renderer cannot be null.");
         }
-
-        InputValidator.validateDepth(depth);
-        InputValidator.validateLength(length);
 
         List<HShape> shapes = generator.generate(x, y, length, depth);
         renderer.accept(shapes);

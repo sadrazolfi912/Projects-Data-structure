@@ -1,48 +1,26 @@
 # H-Tree
 
-A recursive fractal H-Tree project implemented in Java 21.
+`HTreeApp` از `Drawing` و `HTreeController` برای فراخوانی `HTreeGenerator` استفاده می‌کند. در هر H با مرکز (x,y) و طول L، خط افقی از x−L/2 تا x+L/2 روی y است. دو خط عمودی در دو سر آن بین y−L/2 و y+L/2 رسم می‌شوند. محور y به پایین افزایش می‌یابد. Point، Segment و HShape تغییرناپذیرند.
 
-## Technologies
+## ساخت و اجرا
 
-- Java 21
-- Maven
-- JavaFX
-- JUnit 5
+برای اجرا به JDK 21 و Maven 3.9 یا جدیدتر و محیط گرافیکی نیاز دارید. در پوشهٔ همین پروژه فرمان‌های زیر را اجرا کنید. بار اول Maven کتابخانه‌های JavaFX و JUnit را دریافت می‌کند.
 
-## Project Structure
+~~~shell
+mvn clean verify
+mvn javafx:run
+~~~
 
-- `src/main/algorithm`: Recursive H-Tree algorithm.
-- `src/main/model`: Project data models.
-- `src/main/generator`: Fractal generation.
-- `src/main/renderer`: Graphical rendering.
-- `src/main/application`: Application entry point.
-- `src/test`: Automated tests.
-- `docs`: Requirements, architecture and reports.
+فرمان اول آزمون‌ها را اجرا می‌کند. برای اجرای فقط آزمون‌های JUnit از `mvn test` استفاده کنید.
 
-## Build and Test
+نقطهٔ ورود `application.HTreeApp` است. [راهنمای فنی، تحلیل هزینه و دمو](docs/PROJECT_REPORT_FA.md) و [تقسیم کار](../TASKS.md) را ببینید. تغییرات R03 را حساب sardardev0001 با کمک هوش مصنوعی انجام داده است. صورت رسمی استاد در دسترس نبود.
 
-Run all tests:
+## تصاویر اجرا
 
-`mvn clean test`
+![tree-2](screenshots/tree-2.png)
 
-Build the project:
+![tree-4](screenshots/tree-4.png)
 
-`mvn clean package`
+![tree-7](screenshots/tree-7.png)
 
-## Current Status
-
-- Maven configuration completed.
-- Input validation implemented.
-- Recursive H-Tree generator implemented.
-- Generation controller implemented.
-- 11 automated tests passed.
-- JavaFX renderer integration is pending.
-## Tasks
-
-See [TASKS.md](../TASKS.md) for team responsibilities.
-
-## Team Contributions
-
-- Alireza: Geometry calculations and renderer.
-- Sadra: Build setup, validation, recursive algorithm and depth controls.
-- Both: Testing, documentation and review.
+![tree-invalid](screenshots/tree-invalid.png)

@@ -60,47 +60,45 @@ class ReplayTest {
     assertEquals(fork.goal(), replay.agent());
   }
 
-  @Test void visitsMatchSearchEvenWhenHeapJumpsAcrossWalls() {
+  @Test void visitsMatchSearchOnOpenAndGeneratedGrids() {
     var mazes = new ArrayList<Maze>();
     mazes.add(new Maze(new boolean[6][8], start, new Position(5, 6)));
     for (int seed = 0; seed < 15; seed++) mazes.add(new Backtracker().generate(16, 23, seed));
     for (var m : mazes) {
-      for (var solver : List.<TracedSolver>of(new DfsSolver(), new Dijkstra(p -> (p.row()+p.col())%4))) {
-        var recording = Recording.capture(m, solver);
-        var replay = new Replay(recording);
-        var order = new ArrayList<Position>();
-        var path = new ArrayList<Position>();
-        for (int i = 0; !replay.finished(); i++) {
-          assertTrue(i < 100000);
-          var before = replay.agent();
-          replay.step();
-          assertTrue(before.equals(replay.agent()) || m.neighbors(before).contains(replay.agent()));
-          if (replay.phase() == VISIT) order.add(replay.agent());
-          if (replay.phase() == PATH) path.add(replay.agent());
-        }
-        var stats = recording.measurement();
-        assertEquals(stats.result().visitOrder(), order);
-        assertEquals(stats.result().path(), path);
-        assertEquals(replay.visited().size(), stats.visited());
-        assertEquals(path.size() - 1, stats.edges());
-        assertEquals(m.goal(), replay.agent());
+
+      var recording = Recording.capture(m);
+      var replay = new Replay(recording);
+      var order = new ArrayList<Position>();
+      var path = new ArrayList<Position>();
+      for (int i = 0; !replay.finished(); i++) {
+        assertTrue(i < 100000);
+        var before = replay.agent();
+        replay.step();
+        assertTrue(before.equals(replay.agent()) || m.neighbors(before).contains(replay.agent()));
+        if (replay.phase() == VISIT) order.add(replay.agent());
+        if (replay.phase() == PATH) path.add(replay.agent());
       }
+      var stats = recording.measurement();
+      assertEquals(stats.result().visitOrder(), order);
+      assertEquals(stats.result().path(), path);
+      assertEquals(replay.visited().size(), stats.visited());
+      assertEquals(path.size() - 1, stats.edges());
+      assertEquals(m.goal(), replay.agent());
     }
   }
 
   @Test void singletonAndDisconnectedStop() {
-    for (var solver : List.<TracedSolver>of(new DfsSolver(), new Dijkstra(p -> 1))) {
-      var m = new Maze(new boolean[][]{{false,true,false}}, start, new Position(0,2));
-      var r = new Replay(Recording.capture(m, solver));
-      r.step();
-      assertEquals(UNREACHABLE, r.state());
-      assertTrue(r.path().isEmpty());
-      var single = new Maze(new boolean[1][1], start, start);
-      r = new Replay(Recording.capture(single, solver));
-      r.step();
-      r.step();
-      assertEquals(SOLVED, r.state());
-      assertEquals(Set.of(start), r.path());
-    }
+
+    var m = new Maze(new boolean[][]{{false,true,false}}, start, new Position(0,2));
+    var r = new Replay(Recording.capture(m));
+    r.step();
+    assertEquals(UNREACHABLE, r.state());
+    assertTrue(r.path().isEmpty());
+    var single = new Maze(new boolean[1][1], start, start);
+    r = new Replay(Recording.capture(single));
+    r.step();
+    r.step();
+    assertEquals(SOLVED, r.state());
+    assertEquals(Set.of(start), r.path());
   }
 }

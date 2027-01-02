@@ -99,7 +99,7 @@
         styleClass="rail">
 
       <VBox fx:id="settings"
-          spacing="10"
+          spacing="7"
           styleClass="panel">
 
         <Label text="Maze settings" styleClass="section"/>
@@ -133,6 +133,11 @@
               HBox.hgrow="ALWAYS"
               maxWidth="Infinity"/>
 
+          <Button text="Import JSON" fx:id="importButton" onAction="#importMaze"
+              HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+
+        <HBox spacing="8">
           <Button fx:id="exportButton"
               text="Export JSON"
               onAction="#export"
@@ -151,10 +156,10 @@
           styleClass="panel"
           VBox.vgrow="ALWAYS">
 
-        <Label text="Comparison" styleClass="section"/>
-        <Label text="Same maze  /  unit costs" styleClass="muted"/>
+        <Label text="DFS statistics" styleClass="section"/>
         <Label fx:id="dfsStats" wrapText="true"/>
-        <Label fx:id="heapStats" wrapText="true"/>
+        <Label text="Reset and play to replay the same recording. In Manual Play, click the board and use arrows or WASD."
+            wrapText="true" styleClass="muted"/>
         <Label text="Solve time excludes playback."
             styleClass="muted"/>
       </VBox>

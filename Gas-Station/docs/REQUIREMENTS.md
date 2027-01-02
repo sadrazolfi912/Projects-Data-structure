@@ -1,5 +1,3 @@
-# Requirements (provisional)
+# دامنهٔ مهندسی R03
 
-If the assignment is a queue simulation: vehicles, FIFO queue, pumps, service times, deterministic event ordering and statistics. If the assignment is the circular gas-station algorithm, revise the design and tasks before coding.
-
-TODO: record the exact assignment and acceptance criteria.
+طبق دستور مالک، مسئله شبیه‌سازی رویدادمحور صف چندپمپی است. [قرارداد ورودی و آمار](CONTRACT.md) و [سناریوی پذیرش](PROJECT_REPORT_FA.md) مبنای فنی هستند. متن استاد و تأیید مشترک در دسترس نبودند.

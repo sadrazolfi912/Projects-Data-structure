@@ -17,6 +17,8 @@ public final class MazeApplication extends Application {
         stage.setMinWidth(930);
         stage.setMinHeight(690);
         stage.setScene(scene);
+        ir.maze.controller.MainController controller = loader.getController();
+        stage.setOnHidden(e -> controller.stop());
         stage.show();
     }
 }
