@@ -10,8 +10,7 @@ import javafx.stage.Stage;
 import model.InputValidator;
 import renderer.TreeCanvas;
 
-/** H05 standalone preview. The controller remains the source of all H shapes. */
-public final class RendererDemo extends Application {
+public final class HTreeApp extends Application {
     @Override public void start(Stage stage) {
         var drawing = new Drawing();
         var canvas = new TreeCanvas();
@@ -21,11 +20,21 @@ public final class RendererDemo extends Application {
         var draw = new Button("Draw");
         draw.setId("draw");
         draw.setDefaultButton(true);
+        var clear = new Button("Reset");
+        clear.setId("reset");
         var status = new Label();
+        clear.setOnAction(event -> {
+            depth.setText("4");
+            length.setText("100");
+            canvas.display(java.util.List.of());
+            status.setText("Canvas cleared. Press Draw to generate.");
+        });
+        draw.setStyle("-fx-background-color: #07695e; -fx-text-fill: white; -fx-padding: 7 22;");
+
         status.setId("status");
         status.setPadding(new Insets(12, 18, 12, 18));
         var bar = new HBox(12, new Label("H–TREE"), new Label("Depth 1–7"), depth,
-                new Label("Length"), length, draw);
+                new Label("Length"), length, draw, clear);
         bar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16));
         var root = new BorderPane(canvas, bar, null, status, null);
@@ -43,8 +52,8 @@ public final class RendererDemo extends Application {
                 status.setText("Invalid input. Use depth 1–7 and a representable positive length.");
             }
         });
-        stage.setTitle("H-Tree | Geometry preview");
-        stage.setMinWidth(640);
+        stage.setTitle("H-Tree | Recursive geometry");
+        stage.setMinWidth(780);
         stage.setMinHeight(320);
         stage.setScene(new Scene(root, 920, 680));
         draw.fire();
