@@ -58,6 +58,7 @@ public final class Station implements Simulation {
       state = new Snapshot(0, List.of(), List.of(), Map.of(), state.stats(), Phase.COMPLETED);
   }
 
+  public long nextTime() { return clock.nextTime(); }
   public boolean hasNext() { return clock.hasNext(); }
   public Snapshot snapshot() { return state; }
 

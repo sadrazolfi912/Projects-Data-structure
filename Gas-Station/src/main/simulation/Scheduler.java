@@ -30,6 +30,7 @@ public final class Scheduler {
   private long clock = -1;
 
   public long now() { return Math.max(0, clock); }
+  public long nextTime() { return calendar.firstKey(); }
   public boolean hasNext() { return !calendar.isEmpty(); }
 
   public void schedule(Event event) {
